@@ -11,9 +11,9 @@ import { Timeline } from "@/components/love/Timeline";
 import { Welcome } from "@/components/love/Welcome";
 import { cn } from "@/lib/utils";
 
-const TITLE = "Nuestra historia, mi amor ❤️ — 2026";
+const TITLE = "Nuestra historia, mi amor ❤️ — 2026 · 2027";
 const DESCRIPTION =
-  "Un regalo de Año Nuevo hecho solo para ti: nuestra historia, una carta y un deseo para 2027.";
+  "Un regalo de Año Nuevo hecho para ti: nuestra historia desde Free Fire, TikTok y WhatsApp, una carta y un deseo para 2027.";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
