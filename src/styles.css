@@ -1,0 +1,323 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-pink: var(--pink);
+  --color-violet: var(--violet);
+  --color-wine: var(--wine);
+  --color-paper: var(--paper);
+  --color-paper-foreground: var(--paper-foreground);
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-script: "Parisienne", "Cormorant Garamond", cursive;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* One romantic night theme: dark burgundy, rose, pink and violet. */
+:root {
+  color-scheme: dark;
+  --radius: 1rem;
+  --background: oklch(0.15 0.045 8);
+  --foreground: oklch(0.96 0.018 350);
+  --card: oklch(0.21 0.065 8);
+  --card-foreground: oklch(0.96 0.018 350);
+  --popover: oklch(0.19 0.06 8);
+  --popover-foreground: oklch(0.96 0.018 350);
+  --primary: oklch(0.74 0.16 358);
+  --primary-foreground: oklch(0.18 0.06 8);
+  --secondary: oklch(0.28 0.085 335);
+  --secondary-foreground: oklch(0.96 0.018 350);
+  --muted: oklch(0.25 0.05 6);
+  --muted-foreground: oklch(0.8 0.045 350);
+  --accent: oklch(0.66 0.17 305);
+  --accent-foreground: oklch(0.14 0.04 300);
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.98 0.01 20);
+  --border: oklch(0.85 0.08 350 / 16%);
+  --input: oklch(0.85 0.08 350 / 22%);
+  --ring: oklch(0.84 0.1 350);
+  --chart-1: oklch(0.74 0.16 358);
+  --chart-2: oklch(0.84 0.1 350);
+  --chart-3: oklch(0.66 0.17 305);
+  --chart-4: oklch(0.42 0.14 12);
+  --chart-5: oklch(0.55 0.15 330);
+  --sidebar: oklch(0.19 0.06 8);
+  --sidebar-foreground: oklch(0.96 0.018 350);
+  --sidebar-primary: oklch(0.74 0.16 358);
+  --sidebar-primary-foreground: oklch(0.18 0.06 8);
+  --sidebar-accent: oklch(0.28 0.085 335);
+  --sidebar-accent-foreground: oklch(0.96 0.018 350);
+  --sidebar-border: oklch(0.85 0.08 350 / 16%);
+  --sidebar-ring: oklch(0.84 0.1 350);
+
+  --pink: oklch(0.86 0.09 350);
+  --violet: oklch(0.7 0.16 305);
+  --wine: oklch(0.34 0.12 12);
+  --paper: oklch(0.95 0.025 60);
+  --paper-foreground: oklch(0.27 0.07 10);
+
+  --gradient-night:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--wine) 75%, transparent), transparent 70%),
+    radial-gradient(90% 60% at 100% 100%, color-mix(in oklab, var(--violet) 22%, transparent), transparent 70%),
+    var(--background);
+  --gradient-love: linear-gradient(120deg, var(--pink), var(--primary) 45%, var(--violet));
+  --shadow-glow: 0 0 40px -6px color-mix(in oklab, var(--primary) 60%, transparent);
+  --shadow-soft: 0 18px 50px -20px color-mix(in oklab, var(--background) 10%, black);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* A fixed layer instead of background-attachment, which phones handle badly. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--gradient-night);
+    pointer-events: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@utility text-love {
+  background-image: var(--gradient-love);
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-love {
+  background-image: var(--gradient-love);
+}
+
+@utility shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+@utility shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+
+@utility glass {
+  background-color: color-mix(in oklab, var(--card) 72%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+}
+
+/* Scroll reveal: content is visible without scripts; the script marks what waits. */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+[data-reveal] {
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Photo cards orbiting the heart: two sine-like moves make an ellipse. */
+.orbit-x {
+  transform: translateX(var(--sx, 0px));
+  animation: orbit-x var(--dur, 18s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+.orbit-y {
+  transform: translateY(var(--sy, 0px));
+  animation: orbit-y var(--dur, 18s) ease-in-out calc(var(--delay, 0s) - var(--dur, 18s) / 2) infinite
+    alternate;
+}
+@keyframes orbit-x {
+  from {
+    transform: translateX(calc(var(--rx) * -1));
+  }
+  to {
+    transform: translateX(var(--rx));
+  }
+}
+@keyframes orbit-y {
+  from {
+    transform: translateY(calc(var(--ry) * -1)) rotate(-7deg) scale(0.86);
+  }
+  to {
+    transform: translateY(var(--ry)) rotate(7deg) scale(1.08);
+  }
+}
+
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.14);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.1);
+  }
+  60% {
+    transform: scale(1);
+  }
+}
+.animate-heartbeat {
+  animation: heartbeat 1.6s ease-in-out infinite;
+}
+
+@keyframes halo {
+  from {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.animate-halo {
+  animation: halo 2.2s ease-out infinite;
+}
+
+@keyframes floaty {
+  from {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+.animate-floaty {
+  animation: floaty 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-vinyl {
+  animation: spin-slow 6s linear infinite;
+}
+
+@keyframes spark {
+  from {
+    transform: rotate(var(--a)) translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(0.2);
+    opacity: 0;
+  }
+}
+.spark {
+  opacity: 0;
+}
+.spark[data-on="true"] {
+  animation: spark 1.5s ease-out var(--w, 0s) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .orbit-x,
+  .orbit-y,
+  .animate-heartbeat,
+  .animate-halo,
+  .animate-floaty,
+  .animate-vinyl,
+  .spark[data-on="true"] {
+    animation: none;
+  }
+  [data-reveal] {
+    transition: none;
+  }
+  [data-reveal="pending"] {
+    opacity: 1;
+    transform: none;
+  }
+}
