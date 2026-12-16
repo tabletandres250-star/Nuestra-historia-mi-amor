@@ -59,8 +59,8 @@ export const honestNote =
   "Esta línea del tiempo cuenta los recuerdos que me compartiste. El 1 de mayo de 2026 es la fecha que elegiste como comienzo de vuestra historia; el primer encuentro en Free Fire fue antes. La copia disponible de WhatsApp está incompleta y no contiene todas las conversaciones ni todos los registros de llamadas, así que no añadí cifras ni fechas que no se puedan confirmar.";
 
 export const photos: Photo[] = [
-  { src: "/images/portrait-1.jpg", alt: "Un retrato guardado como parte de esta historia", caption: "Un recuerdo especial" },
-  { src: "/images/portrait-2.jpg", alt: "Otro retrato que forma parte de esta historia", caption: "Un pedacito de nosotros" },
+  { alt: "Espacio reservado para una foto real de ella", caption: "Tu sonrisa" },
+  { alt: "Espacio reservado para una foto real mía", caption: "Un recuerdo mío" },
   { alt: "Espacio reservado para otra foto de ustedes", caption: "Otro recuerdo por guardar" },
   { alt: "Espacio reservado para otra foto de ustedes", caption: "Un momento más" },
   { alt: "Espacio reservado para otra foto de ustedes", caption: "Lo que viene" },
