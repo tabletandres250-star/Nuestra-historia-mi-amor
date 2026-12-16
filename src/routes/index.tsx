@@ -1,0 +1,61 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+
+import { Finale } from "@/components/love/Finale";
+import { Gallery } from "@/components/love/Gallery";
+import { Hero } from "@/components/love/Hero";
+import { LoveLetter } from "@/components/love/LoveLetter";
+import { MusicPlayer } from "@/components/love/MusicPlayer";
+import { SectionNav } from "@/components/love/SectionNav";
+import { Timeline } from "@/components/love/Timeline";
+import { Welcome } from "@/components/love/Welcome";
+import { cn } from "@/lib/utils";
+
+const TITLE = "Nuestra historia, mi amor ❤️ — 2026";
+const DESCRIPTION =
+  "Un regalo de Año Nuevo hecho solo para ti: nuestra historia, una carta y un deseo para 2027.";
+
+// The home route ships no og:image, so serve-time hosting can inject the
+// project's social preview (explicit og:image or latest screenshot).
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Index,
+});
+
+function Index() {
+  const [opened, setOpened] = useState(false);
+  const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (opened) main.current?.focus({ preventScroll: true });
+  }, [opened]);
+
+  return (
+    <>
+      <Welcome opened={opened} onOpen={() => setOpened(true)} />
+      <main
+        ref={main}
+        tabIndex={-1}
+        inert={!opened}
+        className={cn("outline-hidden", !opened && "h-svh overflow-hidden")}
+      >
+        <Hero />
+        <Timeline />
+        <Gallery />
+        <LoveLetter />
+        <MusicPlayer />
+        <Finale />
+      </main>
+      {opened ? <SectionNav /> : null}
+    </>
+  );
+}
