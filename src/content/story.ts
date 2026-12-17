@@ -1,3 +1,5 @@
+import { ella1, ella2, ella3 } from "./photo-assets";
+
 // The wording and memories below are based on what you told me.
 export type Photo = { src?: string; alt: string; caption: string; };
 
@@ -16,9 +18,9 @@ export const timeline = [
 export const honestNote = "Esta línea del tiempo cuenta los recuerdos que me compartiste. El 1 de mayo de 2026 es la fecha que elegiste como comienzo de vuestra historia; el primer encuentro en Free Fire fue antes. La copia disponible de WhatsApp está incompleta y no contiene todas las conversaciones ni todos los registros de llamadas, así que no añadí cifras ni fechas que no se puedan confirmar.";
 
 export const photos: Photo[] = [
-  { src: "/photos/ella-1.jpg", alt: "Su sonrisa en una videollamada", caption: "Tu sonrisa es de mis cosas favoritas. ❤️" },
-  { src: "/photos/ella-2.jpg", alt: "Ella frente al espejo", caption: "Qué bonita te ves, mi niña. 🥹" },
-  { src: "/photos/ella-3.jpg", alt: "Un retrato suyo", caption: "Si pudiera, guardaría cada instante de ti. 💗" },
+  { src: ella1, alt: "Su sonrisa durante una videollamada", caption: "Tu sonrisa es de mis cosas favoritas. ❤️" },
+  { src: ella2, alt: "Ella frente al espejo", caption: "Qué bonita te ves, mi niña. 🥹" },
+  { src: ella3, alt: "Un retrato suyo", caption: "Si pudiera, guardaría cada instante de ti. 💗" },
   { alt: "Espacio reservado para una foto tuya", caption: "Ahora falta una foto mía ❤️" },
   { alt: "Espacio reservado para una foto de ustedes", caption: "Un momento más por guardar" },
   { alt: "Espacio reservado para otra foto de ustedes", caption: "Nuestra próxima página" },
