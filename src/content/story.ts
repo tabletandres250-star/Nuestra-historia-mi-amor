@@ -1,3 +1,5 @@
+import { ella1, ella2, ella3 } from "./photo-assets";
+
 // The wording and memories below are based on what you told me.
 export type Photo = { src?: string; alt: string; caption: string; };
 
@@ -16,16 +18,11 @@ export const timeline = [
 export const honestNote = "Esta línea del tiempo cuenta los recuerdos que me compartiste. El 1 de mayo de 2026 es la fecha que elegiste como comienzo de vuestra historia; el primer encuentro en Free Fire fue antes. La copia disponible de WhatsApp está incompleta y no contiene todas las conversaciones ni todos los registros de llamadas, así que no añadí cifras ni fechas que no se puedan confirmar.";
 
 export const photos: Photo[] = [
-  {
-    src: "/photos/ella-vestido-burdeos.webp",
-    alt: "Ella frente al espejo con un vestido burdeos",
-    caption: "Qué hermosa te ves, mi amor. Si pudiera, me quedaría mirándote así por siempre. ❤️",
-  },
-  {
-    src: "/photos/ella-corona-flores.webp",
-    alt: "Retrato de ella con una corona de flores rosas",
-    caption: "No necesitas hacer nada para ser especial; tu sonrisa y tu forma de ser ya hacen que seas única para mí. 🌷",
-  },
+  { src: ella1, alt: "Su sonrisa durante una videollamada", caption: "Tu sonrisa es de mis cosas favoritas. ❤️" },
+  { src: ella2, alt: "Ella frente al espejo", caption: "Qué bonita te ves, mi niña. 🥹" },
+  { src: ella3, alt: "Un retrato suyo", caption: "Si pudiera, guardaría cada instante de ti. 💗" },
+  { src: "/photos/ella-vestido-burdeos.webp", alt: "Ella frente al espejo con un vestido burdeos", caption: "Qué hermosa te ves, mi amor. Si pudiera, me quedaría mirándote así por siempre. ❤️" },
+  { src: "/photos/ella-corona-flores.webp", alt: "Retrato de ella con una corona de flores rosas", caption: "No necesitas hacer nada para ser especial; tu sonrisa y tu forma de ser ya hacen que seas única para mí. 🌷" },
 ];
 
 export const letter = {
