@@ -29,11 +29,11 @@ export function DistanceSection() {
       </SectionHeading>
       <Reveal className="mx-auto max-w-3xl">
         <div className="glass shadow-soft overflow-hidden rounded-3xl p-5 sm:p-8">
-          <div className="relative isolate min-h-64 overflow-hidden rounded-2xl border border-pink/20 bg-[radial-gradient(ellipse_at_20%_15%,hsl(var(--pink)/.18),transparent_55%),radial-gradient(ellipse_at_85%_90%,hsl(var(--violet)/.22),transparent_50%),linear-gradient(145deg,hsl(var(--secondary)/.85),hsl(var(--background)))] p-5 sm:min-h-72">
+          <div className="relative isolate min-h-64 overflow-hidden rounded-2xl border border-pink/20 bg-[radial-gradient(ellipse_at_20%_15%,color-mix(in oklab, var(--pink) 18%, transparent),transparent_55%),radial-gradient(ellipse_at_85%_90%,color-mix(in oklab, var(--violet) 22%, transparent),transparent_50%),linear-gradient(145deg,color-mix(in oklab, var(--secondary) 85%, transparent),var(--background))] p-5 sm:min-h-72">
             <div aria-hidden="true" className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(hsl(var(--pink)) 1px, transparent 1px)", backgroundSize: "24px 24px" }} />
             <svg aria-hidden="true" viewBox="0 0 600 260" className="absolute inset-0 h-full w-full">
-              <path d="M105 72 C190 5 390 245 495 183" fill="none" stroke="hsl(var(--pink))" strokeWidth="3" strokeDasharray="8 9" strokeLinecap="round" />
-              <path d="M105 72 C190 5 390 245 495 183" fill="none" stroke="hsl(var(--pink))" strokeWidth="13" opacity=".10" strokeLinecap="round" />
+              <path d="M105 72 C190 5 390 245 495 183" fill="none" stroke="var(--pink)" strokeWidth="3" strokeDasharray="8 9" strokeLinecap="round" />
+              <path d="M105 72 C190 5 390 245 495 183" fill="none" stroke="var(--pink)" strokeWidth="13" opacity=".10" strokeLinecap="round" />
             </svg>
             <div className="absolute left-[8%] top-[15%] flex flex-col items-center text-center">
               <span className="bg-love shadow-glow flex size-12 items-center justify-center rounded-full text-primary-foreground"><Heart className="size-5 fill-current" /></span>
