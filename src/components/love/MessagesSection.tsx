@@ -57,7 +57,7 @@ const quotes = [
   },
 ];
 
-const moments = [
+export const moments = [
   {
     date: "12 DIC",
     title: "Un buenos días que llevaba el corazón entero",
@@ -134,28 +134,7 @@ export function MessagesSection() {
         ))}
       </div>
 
-      <Reveal className="mx-auto mt-10 max-w-4xl">
-        <div className="glass shadow-soft rounded-3xl p-5 sm:p-8">
-          <div className="mb-5 flex items-center gap-2">
-            <CalendarDays className="size-5 text-pink" />
-            <h3 className="font-display text-2xl font-semibold">Momentos que tú le dedicaste</h3>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {moments.map((moment) => (
-              <article key={moment.date + moment.title} className="rounded-2xl border border-pink/20 bg-background/30 p-4">
-                <p className="text-xs font-semibold tracking-widest text-pink">{moment.date} · 2026</p>
-                <h4 className="mt-1 font-semibold">{moment.title}</h4>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{moment.text}</p>
-              </article>
-            ))}
-          </div>
-          <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
-            <Sparkles className="size-3.5 text-pink" />
-            Selección de mensajes escritos por ti en el archivo exportado.
-            <Heart className="size-3.5 fill-current text-pink" />
-          </p>
-        </div>
-      </Reveal>
+
     </section>
   );
 }
