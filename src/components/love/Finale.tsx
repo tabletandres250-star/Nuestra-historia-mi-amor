@@ -1,7 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 
-import { wishes } from "@/content/story";
 import { cn } from "@/lib/utils";
 
 import { Reveal } from "./Reveal";
