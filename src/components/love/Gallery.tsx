@@ -16,7 +16,7 @@ export function Gallery() {
 
   return (
     <section id="recuerdos" aria-labelledby="recuerdos-titulo" className="scroll-mt-8 px-5 py-20 sm:py-28">
-      <SectionHeading eyebrow="Para mirar despacio" title="Nuestros recuerdos" id="recuerdos-titulo">
+      <SectionHeading eyebrow="Para mirar despacio" title="Recuerdos que nunca olvidaré" id="recuerdos-titulo">
         {hasRealPhotos
           ? "Toca una foto para verla más grande."
           : "Estos marcos numerados son espacios reservados: todavía no hay fotos nuestras aquí. Cada uno se cambia por una foto de verdad."}
