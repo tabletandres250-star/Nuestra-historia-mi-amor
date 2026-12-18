@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   { id: "historia", label: "Nuestra línea del tiempo", icon: CalendarHeart },
   { id: "mensajes", label: "Lo que hemos dicho", icon: MessageCircleHeart },
+  { id: "momentos", label: "Momentos que tú le dedicaste", icon: Heart },
   { id: "recuerdos", label: "Nuestros recuerdos", icon: Images },
   { id: "carta", label: "Una carta para ti", icon: Mail },
   { id: "musica", label: "Nuestra canción", icon: Music },
@@ -17,6 +18,8 @@ const LINKS = [
 export function SectionNav({ unlocked }: { unlocked: string[] }) {
   const [show, setShow] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
+
+  const unlockedKey = unlocked.join("|");
 
   useEffect(() => {
     const hero = document.getElementById("inicio");
@@ -37,7 +40,7 @@ export function SectionNav({ unlocked }: { unlocked: string[] }) {
       heroWatcher.disconnect();
       sectionWatcher.disconnect();
     };
-  }, [unlocked.join("|")]);
+  }, [unlockedKey]);
 
   return (
     <nav
