@@ -1,7 +1,7 @@
-import { Gamepad2, Heart, Info, MessageCircle, Smartphone, Sparkles } from "lucide-react";
+import { Gamepad2, Heart, MessageCircle, Smartphone, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { honestNote, storyStart, timeline } from "@/content/story";
+import { storyStart, timeline } from "@/content/story";
 
 import { Reveal, SectionHeading } from "./Reveal";
 
@@ -60,19 +60,6 @@ export function Timeline() {
           );
         })}
       </ol>
-
-      <Reveal className="mx-auto mt-10 max-w-xl">
-        <aside
-          aria-label="Nota sobre esta historia"
-          className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border border-dashed border-pink/40 p-5"
-        >
-          <Info className="mt-0.5 size-5 shrink-0 text-pink" aria-hidden="true" />
-          <div>
-            <p className="font-display text-xl font-semibold">Una nota honesta</p>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{honestNote}</p>
-          </div>
-        </aside>
-      </Reveal>
     </section>
   );
 }
