@@ -39,7 +39,8 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
   const [photoTiles, setPhotoTiles] = useState([2, 0, 3, 1]);
   const [photoSelected, setPhotoSelected] = useState<number | null>(null);
   const [letters, setLetters] = useState("");
-  const [heartCount, setHeartCount] = useState(0);\n  const [flowerCount, setFlowerCount] = useState(0);
+  const [heartCount, setHeartCount] = useState(0);
+  const [flowerCount, setFlowerCount] = useState(0);
   const [seconds, setSeconds] = useState(8);
   const [matched, setMatched] = useState<string[]>([]);
   const [memorySelected, setMemorySelected] = useState<number[]>([]);
