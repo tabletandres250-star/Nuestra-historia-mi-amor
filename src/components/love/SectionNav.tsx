@@ -1,4 +1,4 @@
-import { CalendarHeart, Images, Mail, MapPin, MessageCircleHeart, Music, Sparkles } from "lucide-react";
+import { CalendarHeart, Images, Mail, MapPin, MessageCircleHeart, Music, Sparkles, Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -10,16 +10,17 @@ const LINKS = [
   { id: "carta", label: "Una carta para ti", icon: Mail },
   { id: "musica", label: "Nuestra canción", icon: Music },
   { id: "distancia", label: "Nuestra distancia", icon: MapPin },
-  { id: "final", label: "Año nuevo", icon: Sparkles },
+  { id: "final", label: "Un año nuevo, contigo", icon: Sparkles },
+  { id: "deseos", label: "Mis deseos para ti", icon: Heart },
 ] as const;
 
-export function SectionNav() {
+export function SectionNav({ unlocked }: { unlocked: string[] }) {
   const [show, setShow] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
 
   useEffect(() => {
     const hero = document.getElementById("inicio");
-    const sections = LINKS.map((l) => document.getElementById(l.id)).filter((el) => el !== null);
+    const sections = LINKS.filter((l) => unlocked.includes(l.id)).map((l) => document.getElementById(l.id)).filter((el) => el !== null);
     const heroWatcher = new IntersectionObserver((entries) => {
       const entry = entries[0];
       if (entry) setShow(entry.intersectionRatio < 0.35);
@@ -36,7 +37,7 @@ export function SectionNav() {
       heroWatcher.disconnect();
       sectionWatcher.disconnect();
     };
-  }, []);
+  }, [unlocked.join("|")]);
 
   return (
     <nav
@@ -47,7 +48,7 @@ export function SectionNav() {
         show ? "opacity-100" : "translate-y-6 opacity-0",
       )}
     >
-      {LINKS.map(({ id, label, icon: Icon }) => (
+      {LINKS.filter(({ id }) => unlocked.includes(id)).map(({ id, label, icon: Icon }) => (
         <a
           key={id}
           href={`#${id}`}
