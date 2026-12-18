@@ -1,4 +1,4 @@
-import { CalendarDays, Heart, MessageCircle, Quote, Sparkles } from "lucide-react";
+import { MessageCircle, Quote } from "lucide-react";
 
 import { Reveal, SectionHeading } from "./Reveal";
 
@@ -93,7 +93,7 @@ export const moments = [
 export function MessagesSection() {
   return (
     <section id="mensajes" aria-labelledby="mensajes-titulo" className="scroll-mt-8 px-5 py-20 sm:py-28">
-      <SectionHeading eyebrow="Palabras que se quedan" title="Lo que le has dicho" id="mensajes-titulo">
+      <SectionHeading eyebrow="Palabras que se quedan" title="Lo que hemos dicho" id="mensajes-titulo">
         Tus palabras para ella, escogidas de los mensajes que compartiste. Aquí solo aparecen frases escritas por ti.
       </SectionHeading>
 
