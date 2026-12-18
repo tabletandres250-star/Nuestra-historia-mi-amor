@@ -61,32 +61,32 @@ const moments = [
   {
     date: "12 DIC",
     title: "Un buenos días que llevaba el corazón entero",
-    text: "Le escribiste un mensaje largo a tu bonita: le deseaste un día precioso, le contaste cuánto extrañabas despertar viéndola en la llamada y le recordaste cuánto la querías.",
+    text: "“Buenos días, mi bonita. Espero que hayas descansado muy bien y que hoy tengas un día precioso, que te pasen cosas lindas, que sonrías mucho y que todo te salga de maravilla.”",
   },
   {
     date: "13 DIC",
     title: "Dulces sueños, preciosa",
-    text: "Antes de dormir le deseaste una noche tranquila y le recordaste lo hermosa, chula y especial que es para ti.",
+    text: "“Buenas noches, preciosa. Espero que tengas una noche bonita y tranquila, que descanses mucho y que mañana despiertes con esa sonrisa tan linda que tienes. No quería dejar pasar la noche sin desearte dulces sueños.”",
   },
   {
     date: "13 DIC",
     title: "Un lugar enorme en tu vida",
-    text: "Le explicaste que no era una persona más para ti: era alguien de quien te enamoraste y por quien sentías algo que nunca consideraste un juego.",
+    text: "“Sinceramente, ocupas un lugar enorme. Eres alguien de quien me enamoré, alguien que me gusta muchísimo y por quien siento algo que nunca he considerado un juego.”",
   },
   {
     date: "14 DIC",
     title: "La extrañabas",
-    text: "En medio de la conversación le dejaste una frase sencilla y cariñosa: «Te extraño tantito».",
+    text: "“Te extraño tantito.”",
   },
   {
     date: "15 DIC",
     title: "Se lo dijiste sin rodeos",
-    text: "Le recordaste que la querías, la amabas y la adorabas, con ese mensaje que terminaste acompañando con un 🫶🏻.",
+    text: "“Tranquila no pasa nada tú sabes que yo te quiero te amo y te adoro 🫶🏻”",
   },
   {
     date: "16 DIC",
     title: "Estar ahí, respetando su decisión",
-    text: "Le dijiste que escuchara su corazón y que, cualquiera que fuera la decisión que tomara, tú siempre estarías ahí para ella.",
+    text: "“Piensa bien qué es lo que quieres hacer qué es lo que dice tu corazón y hazlo recuerda cualquiera que sea la decisión que tome Yo siempre voy a estar aquí para ti.”",
   },
 ];
 
