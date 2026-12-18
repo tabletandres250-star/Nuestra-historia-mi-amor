@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Heart, Sparkles, RefreshCw, CheckCircle2, ArrowLeftRight } from "lucide-react";
+import { Heart, Sparkles, RefreshCw, CheckCircle2 } from "lucide-react";
 
 import { Timeline } from "./Timeline";
 import { MessagesSection } from "./MessagesSection";
@@ -14,11 +14,11 @@ import { SectionNav } from "./SectionNav";
 
 const GAME_INFO = [
   { title: "Adivina mis palabras", note: "¿Cuál de estas frases sí te escribí, mi amor?", kind: "phrase" },
-  { title: "Un recuerdo en el calendario", note: "Encuentra el día en que te recordé que siempre estaría aquí para ti.", kind: "moment" },
+  { title: "Un ramo para ti", note: "Toca tres florecitas para preparar un pequeño ramo lleno de cariño.", kind: "flowers" },
   { title: "Un recuerdo pieza por pieza", note: "Intercambia las piezas hasta completar una de tus fotografías.", kind: "photo" },
   { title: "Ordena lo que siento", note: "Acomoda las letras y descubre la palabra que lo resume todo.", kind: "letters" },
-  { title: "¿Cuál era nuestra canción?", note: "Recuerda el título de la canción de Morat que elegimos para nuestra historia.", kind: "song" },
-  { title: "Dos lugares, un mismo cariño", note: "¿Cuántos kilómetros nos separan aproximadamente en línea recta?", kind: "distance" },
+  { title: "¿Cuál es nuestra canción favorita?", note: "Elige la canción que tanto te gusta y que queremos guardar en nuestra historia.", kind: "song" },
+  { title: "Un mensaje que nos acerca", note: "Aunque estemos lejos, hay algo que siempre te llevo conmigo. ¿Qué es?", kind: "message" },
   { title: "Un pequeño latido", note: "Toca los cinco corazones antes de que termine la cuenta.", kind: "countdown" },
   { title: "Parejas que se encuentran", note: "Encuentra las tres parejas escondidas para llegar a tus deseos.", kind: "pairs" },
 ] as const;
@@ -34,7 +34,7 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
   const [photoTiles, setPhotoTiles] = useState([2, 0, 3, 1]);
   const [photoSelected, setPhotoSelected] = useState<number | null>(null);
   const [letters, setLetters] = useState("");
-  const [heartCount, setHeartCount] = useState(0);
+  const [heartCount, setHeartCount] = useState(0);\n  const [flowerCount, setFlowerCount] = useState(0);
   const [seconds, setSeconds] = useState(8);
   const [matched, setMatched] = useState<string[]>([]);
   const [memorySelected, setMemorySelected] = useState<number[]>([]);
@@ -97,7 +97,7 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
       const next = [...matched, pair];
       setMatched(next);
       setMemorySelected([]);
-      if (next.length === 3) finish();
+      if (next.length === 4) finish();
     } else {
       setMemorySelected([id]);
     }
@@ -131,12 +131,14 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
         ) : null}
 
         {index === 1 ? (
-          <div className="mx-auto mt-6 grid max-w-md gap-2">
-            <p className="mb-2 text-sm text-muted-foreground">Ese día te escribí: «Yo siempre voy a estar aquí para ti».</p>
-            {["12 de diciembre", "14 de diciembre", "16 de diciembre"].map((date, i) => (
-              <button key={date} type="button" disabled={done} onClick={() => answer(i === 2, "Casi, mi amor. Recuerda el día del mensaje sobre estar aquí para ti.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium hover:bg-pink/10">{date}</button>
-            ))}
-            {choiceMessage && !done ? <p role="status" className="text-sm text-pink">{choiceMessage}</p> : null}
+          <div className="mx-auto mt-6 max-w-md">
+            <p className="mb-3 text-sm text-muted-foreground">Prepara tu ramito tocando las florecitas. ¡No hay respuestas incorrectas!</p>
+            <div className="flex justify-center gap-3">
+              {["🌷", "🌸", "🌼"].map((flower, i) => (
+                <button key={i} type="button" disabled={done || flowerCount >= 3} onClick={() => { const next = flowerCount + 1; setFlowerCount(next); if (next === 3) finish(); }} className="flex size-16 items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-4xl transition hover:scale-110 active:scale-95 disabled:opacity-50" aria-label="Añadir una flor">{flower}</button>
+              ))}
+            </div>
+            <p className="mt-3 text-sm font-medium text-pink">{flowerCount} de 3 flores reunidas 🌷</p>
           </div>
         ) : null}
 
@@ -170,7 +172,7 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
         {index === 4 ? (
           <div className="mx-auto mt-6 grid max-w-md gap-2">
             {["A dónde vamos — Morat", "Cómo te atreves — Morat", "Besos en guerra — Morat"].map((song, i) => (
-              <button key={song} type="button" disabled={done} onClick={() => answer(i === 0, "Pista: es la canción que habías elegido para dedicarle a vuestra historia.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium hover:bg-pink/10">{song}</button>
+              <button key={song} type="button" disabled={done} onClick={() => answer(i === 2, "Pista: es la canción que tanto te gusta.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium hover:bg-pink/10">{song}</button>
             ))}
             {choiceMessage && !done ? <p role="status" className="text-sm text-pink">{choiceMessage}</p> : null}
           </div>
@@ -178,8 +180,8 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
 
         {index === 5 ? (
           <div className="mx-auto mt-6 grid max-w-md gap-2">
-            {["120 km", "381 km aproximadamente", "720 km"].map((distance, i) => (
-              <button key={distance} type="button" disabled={done} onClick={() => answer(i === 1, "Pista: es la distancia en línea recta que muestra nuestro mapa.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium hover:bg-pink/10">{distance}</button>
+            {["En mi corazón 💗", "En mi bolsillo", "En mis zapatos"].map((choice, i) => (
+              <button key={choice} type="button" disabled={done} onClick={() => answer(i === 0, "Pista: es un lugar muy especial donde guardo todo lo que siento por ti.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium hover:bg-pink/10">{choice}</button>
             ))}
             {choiceMessage && !done ? <p role="status" className="text-sm text-pink">{choiceMessage}</p> : null}
           </div>
