@@ -7,7 +7,7 @@ export function MomentsSection() {
     <section id="momentos" aria-labelledby="momentos-titulo" className="scroll-mt-8 px-5 py-20 sm:py-28">
       <Reveal className="mx-auto mb-10 max-w-xl text-center">
         <p className="font-script text-2xl text-pink">Pequeños pedacitos de cariño</p>
-        <h2 id="momentos-titulo" className="mt-1 font-display text-4xl font-semibold sm:text-5xl">Momentos que tú le dedicaste</h2>
+        <h2 id="momentos-titulo" className="mt-1 font-display text-4xl font-semibold sm:text-5xl">Momentos que no se olvidan</h2>
         <p className="mt-4 text-base text-muted-foreground">Palabras tuyas que merecen quedarse guardadas.</p>
       </Reveal>
       <Reveal className="mx-auto max-w-4xl">
