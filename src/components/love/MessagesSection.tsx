@@ -1,4 +1,4 @@
-import { Heart, MessageCircleHeart } from "lucide-react";
+import { Heart, MessageCircle } from "lucide-react";
 
 import { Reveal, SectionHeading } from "./Reveal";
 
@@ -15,7 +15,7 @@ export function MessagesSection() {
       <Reveal className="mx-auto max-w-2xl">
         <div className="glass shadow-soft rounded-3xl p-7 text-center sm:p-9">
           <div aria-hidden="true" className="bg-love shadow-glow mx-auto mb-5 flex size-16 items-center justify-center rounded-full">
-            <MessageCircleHeart className="size-8 text-primary-foreground" />
+            <MessageCircle className="size-8 text-primary-foreground" />
           </div>
           <p className="font-display text-2xl font-semibold">Quiero guardar nuestras palabras reales</p>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
