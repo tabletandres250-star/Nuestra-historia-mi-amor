@@ -44,7 +44,7 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
     setSelected(next);
     if (next.length === 2) {
       const first = next[0]!;
-      const firstPair = ["heart", "moon", "flower"][Math.floor(first / 2)];
+      const firstPair = memoryCards[first]!.pair;
       if (firstPair === pair) {
         const updated = [...matched, pair];
         setMatched(updated);
