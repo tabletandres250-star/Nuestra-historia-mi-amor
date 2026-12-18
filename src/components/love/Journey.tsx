@@ -24,9 +24,14 @@ const GAME_INFO = [
 ] as const;
 
 const memoryCards = [
-  { emoji: "💗", pair: "heart" }, { emoji: "🌙", pair: "moon" },
-  { emoji: "🌷", pair: "flower" }, { emoji: "💞", pair: "heart" },
-  { emoji: "✨", pair: "moon" }, { emoji: "🌸", pair: "flower" },
+  { emoji: "💗", pair: "heart" },
+  { emoji: "🌙", pair: "moon" },
+  { emoji: "🌷", pair: "flower" },
+  { emoji: "⭐", pair: "star" },
+  { emoji: "🌟", pair: "star" },
+  { emoji: "🌸", pair: "flower" },
+  { emoji: "💞", pair: "heart" },
+  { emoji: "🌛", pair: "moon" },
 ];
 
 function MiniGame({ index, onComplete }: { index: number; onComplete: () => void }) {
@@ -206,7 +211,7 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
         ) : null}
 
         {index === 7 ? (
-          <div className="mx-auto mt-6 grid max-w-sm grid-cols-3 gap-3">
+          <div className="mx-auto mt-6 grid max-w-sm grid-cols-4 gap-2 sm:gap-3">
             {memoryCards.map((card, i) => (
               <button key={i} type="button" disabled={matched.includes(card.pair) || done} onClick={() => pickPair(i)} aria-label={`Carta ${i + 1}`} className="flex aspect-square items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-3xl transition hover:bg-pink/10 active:scale-95">
                 {matched.includes(card.pair) || memorySelected.includes(i) ? card.emoji : "❔"}
