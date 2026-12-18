@@ -136,15 +136,7 @@ export function Finale() {
           )}
         </div>
 
-        <h3 className="mt-12 font-display text-2xl font-semibold">Mis deseos para 2027</h3>
-        <p className="mt-1 text-sm text-muted-foreground">Son deseos, no condiciones.</p>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-          {wishes.map((wish) => (
-            <li key={wish} className="glass rounded-2xl px-4 py-3 font-display text-xl">
-              {wish}
-            </li>
-          ))}
-        </ul>
+
 
         <p className="mt-14 font-script text-3xl text-pink">Gracias por leer hasta aquí</p>
         <p className="mt-2 text-xs tracking-[0.3em] text-muted-foreground uppercase">Hecho con cariño · 2026</p>
