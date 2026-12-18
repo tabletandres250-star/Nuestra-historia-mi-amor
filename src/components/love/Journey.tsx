@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Heart, Sparkles, RefreshCw, CheckCircle2 } from "lucide-react";
+import { Heart, Sparkles, RefreshCw, CheckCircle2, ArrowLeftRight } from "lucide-react";
 
 import { Timeline } from "./Timeline";
 import { MessagesSection } from "./MessagesSection";
@@ -13,51 +13,97 @@ import { WishesSection } from "./WishesSection";
 import { SectionNav } from "./SectionNav";
 
 const GAME_INFO = [
-  { title: "Una lluvia de corazones", note: "Toca cinco corazones para seguir nuestro camino.", kind: "hearts" },
-  { title: "Encuentra las parejas", note: "Une los tres pares de símbolos que se esconden aquí.", kind: "memory" },
-  { title: "Adivina la palabra", note: "Es algo que quisiera darte cuando estemos cerquita.", kind: "word" },
-  { title: "Ordena las letras", note: "Pon las letras en orden y descubre una palabra muy nuestra.", kind: "letters" },
-  { title: "Encuentra la estrellita", note: "Entre tantos corazones hay una estrellita escondida.", kind: "spot" },
-  { title: "¿Te acuerdas de mis palabras?", note: "Elige la frase que sí te he escrito.", kind: "quiz" },
-  { title: "Sigue el caminito", note: "Toca los números en orden: del uno al cuatro.", kind: "sequence" },
-  { title: "Completa este deseo", note: "A tu lado, cualquier lugar se siente como…", kind: "wish" },
+  { title: "Adivina mis palabras", note: "¿Cuál de estas frases sí te escribí, mi amor?", kind: "phrase" },
+  { title: "Un recuerdo en el calendario", note: "Encuentra el día en que te recordé que siempre estaría aquí para ti.", kind: "moment" },
+  { title: "Un recuerdo pieza por pieza", note: "Intercambia las piezas hasta completar una de tus fotografías.", kind: "photo" },
+  { title: "Ordena lo que siento", note: "Acomoda las letras y descubre la palabra que lo resume todo.", kind: "letters" },
+  { title: "¿Cuál era nuestra canción?", note: "Recuerda el título de la canción de Morat que elegimos para nuestra historia.", kind: "song" },
+  { title: "Dos lugares, un mismo cariño", note: "¿Cuántos kilómetros nos separan aproximadamente en línea recta?", kind: "distance" },
+  { title: "Un pequeño latido", note: "Toca los cinco corazones antes de que termine la cuenta.", kind: "countdown" },
+  { title: "Parejas que se encuentran", note: "Encuentra las tres parejas escondidas para llegar a tus deseos.", kind: "pairs" },
 ] as const;
 
+const memoryCards = [
+  { emoji: "💗", pair: "heart" }, { emoji: "🌙", pair: "moon" },
+  { emoji: "🌷", pair: "flower" }, { emoji: "💞", pair: "heart" },
+  { emoji: "✨", pair: "moon" }, { emoji: "🌸", pair: "flower" },
+];
+
 function MiniGame({ index, onComplete }: { index: number; onComplete: () => void }) {
-  const [count, setCount] = useState(0);
-  const [selected, setSelected] = useState<number[]>([]);
-  const [matched, setMatched] = useState<string[]>([]);
-  const [guess, setGuess] = useState("");
-  const [letters, setLetters] = useState("");
-  const [sequence, setSequence] = useState(0);
   const [done, setDone] = useState(false);
-  const info = GAME_INFO[index]!;
+  const [photoTiles, setPhotoTiles] = useState([2, 0, 3, 1]);
+  const [photoSelected, setPhotoSelected] = useState<number | null>(null);
+  const [letters, setLetters] = useState("");
+  const [heartCount, setHeartCount] = useState(0);
+  const [seconds, setSeconds] = useState(8);
+  const [matched, setMatched] = useState<string[]>([]);
+  const [memorySelected, setMemorySelected] = useState<number[]>([]);
+  const [choiceMessage, setChoiceMessage] = useState("");
+
+  useEffect(() => {
+    if (index !== 6 || done || heartCount >= 5) return;
+    const timer = window.setInterval(() => setSeconds(s => Math.max(0, s - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [index, done, heartCount]);
+
+  useEffect(() => {
+    if (index === 6 && seconds === 0 && heartCount < 5 && !done) {
+      setHeartCount(0);
+      setSeconds(8);
+    }
+  }, [index, seconds, heartCount, done]);
 
   function finish() {
-    if (done) return;
-    setDone(true);
+    if (!done) setDone(true);
   }
 
-  function pickMemory(id: number, pair: string) {
-    if (matched.includes(pair) || selected.includes(id)) return;
-    const next = selected.length === 2 ? [id] : [...selected, id];
-    setSelected(next);
-    if (next.length === 2) {
-      const first = next[0]!;
-      const firstPair = memoryCards[first]!.pair;
-      if (firstPair === pair) {
-        const updated = [...matched, pair];
-        setMatched(updated);
-        if (updated.length === 3) finish();
-      }
+  function answer(correct: boolean, message: string) {
+    setChoiceMessage(correct ? "¡Esa era! 💗" : message);
+    if (correct) finish();
+  }
+
+  function swapPhotoTile(position: number) {
+    if (photoSelected === null) {
+      setPhotoSelected(position);
+      return;
+    }
+    if (photoSelected === position) {
+      setPhotoSelected(null);
+      return;
+    }
+    const next = [...photoTiles];
+    [next[photoSelected], next[position]] = [next[position]!, next[photoSelected]!];
+    setPhotoTiles(next);
+    setPhotoSelected(null);
+    if (next.every((tile, i) => tile === i)) finish();
+  }
+
+  function addLetter(letter: string) {
+    if (letters.includes(letter)) return;
+    const next = letters + letter;
+    setLetters(next);
+    if (next === "AMOR") finish();
+  }
+
+  function pickPair(id: number) {
+    if (done || matched.includes(memoryCards[id]!.pair) || memorySelected.includes(id)) return;
+    if (memorySelected.length === 0) {
+      setMemorySelected([id]);
+      return;
+    }
+    const first = memorySelected[0]!;
+    const pair = memoryCards[id]!.pair;
+    if (memoryCards[first]!.pair === pair) {
+      const next = [...matched, pair];
+      setMatched(next);
+      setMemorySelected([]);
+      if (next.length === 3) finish();
+    } else {
+      setMemorySelected([id]);
     }
   }
 
-  const memoryCards = [
-    { emoji: "💗", pair: "heart" }, { emoji: "🌙", pair: "moon" },
-    { emoji: "🌷", pair: "flower" }, { emoji: "💞", pair: "heart" },
-    { emoji: "✨", pair: "moon" }, { emoji: "🌸", pair: "flower" },
-  ];
+  const info = GAME_INFO[index]!;
 
   return (
     <section aria-label={`Juego romántico ${index + 1}`} className="journey-game mx-auto my-10 max-w-2xl px-5">
@@ -70,68 +116,100 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{info.note}</p>
 
         {index === 0 ? (
-          <div className="mt-6">
-            <div className="mb-4 flex justify-center gap-2" aria-label={`${count} de 5 corazones`}>
-              {Array.from({ length: 5 }, (_, i) => <Heart key={i} className={`size-6 ${i < count ? "fill-pink text-pink" : "text-muted-foreground/30"}`} />)}
-            </div>
-            <div className="grid grid-cols-5 gap-2">
-              {Array.from({ length: 5 }, (_, i) => (
-                <button key={i} type="button" disabled={i < count || done} onClick={() => { const n = count + 1; setCount(n); if (n === 5) finish(); }} className="flex aspect-square items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-3xl transition hover:scale-105 active:scale-90 disabled:opacity-40">💗</button>
-              ))}
-            </div>
+          <div className="mx-auto mt-6 grid max-w-md gap-2 text-left">
+            {[
+              "Mañana te compro la luna.",
+              "Yo siempre voy a estar aquí para ti.",
+              "Eres mi casualidad favorita.",
+            ].map((phrase, i) => (
+              <button key={phrase} type="button" disabled={done} onClick={() => answer(i === 1, "Pista: es la frase en la que te prometo acompañarte, sin presionarte.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 text-sm transition hover:bg-pink/10">
+                {phrase}
+              </button>
+            ))}
+            {choiceMessage && !done ? <p role="status" className="text-sm text-pink">{choiceMessage}</p> : null}
           </div>
         ) : null}
 
         {index === 1 ? (
-          <div className="mx-auto mt-6 grid max-w-sm grid-cols-3 gap-3">
-            {memoryCards.map((card, i) => (
-              <button key={i} type="button" disabled={matched.includes(card.pair) || done} onClick={() => pickMemory(i, card.pair)} className="flex aspect-square items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-3xl transition hover:bg-pink/10 active:scale-95">
-                {matched.includes(card.pair) || selected.includes(i) ? card.emoji : "❔"}
-              </button>
+          <div className="mx-auto mt-6 grid max-w-md gap-2">
+            <p className="mb-2 text-sm text-muted-foreground">Ese día te escribí: «Yo siempre voy a estar aquí para ti».</p>
+            {["12 de diciembre", "14 de diciembre", "16 de diciembre"].map((date, i) => (
+              <button key={date} type="button" disabled={done} onClick={() => answer(i === 2, "Casi, mi amor. Recuerda el día del mensaje sobre estar aquí para ti.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium hover:bg-pink/10">{date}</button>
             ))}
+            {choiceMessage && !done ? <p role="status" className="text-sm text-pink">{choiceMessage}</p> : null}
           </div>
         ) : null}
 
         {index === 2 ? (
-          <div className="mx-auto mt-6 max-w-sm">
-            <div className="rounded-2xl bg-pink/5 p-4 text-4xl">🤗</div>
-            <label className="mt-4 block text-left text-sm font-medium" htmlFor="love-word">Escribe tu respuesta</label>
-            <input id="love-word" value={guess} onChange={e => setGuess(e.target.value)} placeholder="Tiene seis letras…" className="mt-2 min-h-12 w-full rounded-xl border border-pink/25 bg-background/70 px-4 text-center text-lg tracking-widest outline-none focus:border-pink" />
-            <button type="button" onClick={() => { if (guess.trim().toLocaleLowerCase("es") === "abrazo") finish(); }} className="bg-love mt-3 min-h-11 rounded-full px-6 font-semibold text-primary-foreground">Comprobar</button>
+          <div className="mx-auto mt-6 max-w-xs">
+            <div className="mx-auto mb-3 aspect-square w-32 overflow-hidden rounded-2xl border-2 border-pink/30 shadow-soft">
+              <img src="/photos/ella-vestido-burdeos.webp" alt="Vista de la fotografía para completar" className="h-full w-full object-cover" />
+            </div>
+            <p className="mb-3 text-xs text-muted-foreground">Toca dos piezas para intercambiarlas. La imagen se completa cuando todas estén en su lugar.</p>
+            <div className="grid grid-cols-2 gap-1 overflow-hidden rounded-xl border-2 border-pink/30">
+              {photoTiles.map((tile, position) => (
+                <button key={position} type="button" disabled={done} onClick={() => swapPhotoTile(position)} aria-label={`Pieza ${position + 1}`} className={`aspect-square border-2 text-xs font-semibold transition ${photoSelected === position ? "border-pink bg-pink/20" : "border-transparent bg-pink/5"}`}>
+                  <span className="block h-full w-full" style={{ backgroundImage: "url('/photos/ella-vestido-burdeos.webp')", backgroundSize: "200% 200%", backgroundPosition: [ "left top", "right top", "left bottom", "right bottom" ][tile] }} />
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => { setPhotoTiles([2, 0, 3, 1]); setPhotoSelected(null); }} className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground"><RefreshCw className="size-3" /> Reiniciar rompecabezas</button>
           </div>
         ) : null}
 
         {index === 3 ? (
           <div className="mt-6">
-            <p className="mb-4 font-display text-3xl tracking-[0.35em] text-pink">{letters || " _ _ _ _ "}</p>
+            <p className="mb-4 font-display text-3xl tracking-[0.35em] text-pink">{letters ? letters.split("").join(" ") : "_ _ _ _"}</p>
             <div className="flex justify-center gap-3">
-              {["M", "R", "A", "O"].map((letter, i) => <button key={i} type="button" disabled={letters.includes(letter) || done} onClick={() => { const next = letters + letter; setLetters(next); if (next.length === 4 && next === "AMOR") finish(); }} className="size-12 rounded-xl border border-pink/25 bg-pink/10 text-xl font-bold disabled:opacity-30">{letter}</button>)}
+              {["M", "R", "A", "O"].map(letter => <button key={letter} type="button" disabled={letters.includes(letter) || done} onClick={() => addLetter(letter)} className="size-12 rounded-xl border border-pink/25 bg-pink/10 text-xl font-bold disabled:opacity-30">{letter}</button>)}
             </div>
             <button type="button" onClick={() => setLetters("")} className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground"><RefreshCw className="size-3" /> Reiniciar letras</button>
           </div>
         ) : null}
 
         {index === 4 ? (
-          <div className="mx-auto mt-6 grid max-w-xs grid-cols-3 gap-2">
-            {Array.from({ length: 9 }, (_, i) => <button key={i} type="button" onClick={() => i === 4 && finish()} disabled={done} aria-label={i === 4 ? "Estrellita" : "Corazón"} className="aspect-square rounded-2xl border border-pink/20 bg-pink/5 text-3xl transition hover:scale-105 active:scale-90">{i === 4 ? "⭐" : "💗"}</button>)}
+          <div className="mx-auto mt-6 grid max-w-md gap-2">
+            {["A dónde vamos — Morat", "Cómo te atreves — Morat", "Besos en guerra — Morat"].map((song, i) => (
+              <button key={song} type="button" disabled={done} onClick={() => answer(i === 0, "Pista: es la canción que habías elegido para dedicarle a vuestra historia.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium hover:bg-pink/10">{song}</button>
+            ))}
+            {choiceMessage && !done ? <p role="status" className="text-sm text-pink">{choiceMessage}</p> : null}
           </div>
         ) : null}
 
         {index === 5 ? (
-          <div className="mx-auto mt-6 grid max-w-md gap-2 text-left">
-            {["Te extraño tantito.", "Mañana te compro la luna.", "Eres mi casualidad favorita."].map((phrase, i) => <button key={phrase} type="button" onClick={() => i === 0 && finish()} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 text-sm transition hover:bg-pink/10">{phrase}</button>)}
+          <div className="mx-auto mt-6 grid max-w-md gap-2">
+            {["120 km", "381 km aproximadamente", "720 km"].map((distance, i) => (
+              <button key={distance} type="button" disabled={done} onClick={() => answer(i === 1, "Pista: es la distancia en línea recta que muestra nuestro mapa.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium hover:bg-pink/10">{distance}</button>
+            ))}
+            {choiceMessage && !done ? <p role="status" className="text-sm text-pink">{choiceMessage}</p> : null}
           </div>
         ) : null}
 
         {index === 6 ? (
-          <div className="mx-auto mt-6 grid max-w-xs grid-cols-4 gap-2">
-            {[3, 1, 4, 2].map((n) => <button key={n} type="button" onClick={() => { if (n === sequence + 1) { const next = sequence + 1; setSequence(next); if (next === 4) finish(); } else setSequence(0); }} className="aspect-square rounded-xl border border-pink/20 bg-pink/5 text-xl font-semibold transition active:scale-90">{n}</button>)}
+          <div className="mt-6">
+            <div className="mb-3 flex items-center justify-center gap-2">
+              <span className="font-display text-3xl font-semibold tabular-nums text-pink">{seconds}</span>
+              <span className="text-sm text-muted-foreground">segundos</span>
+            </div>
+            <div className="mb-4 flex justify-center gap-2" aria-label={`${heartCount} de 5 corazones`}>
+              {Array.from({ length: 5 }, (_, i) => <Heart key={i} className={`size-6 ${i < heartCount ? "fill-pink text-pink" : "text-muted-foreground/30"}`} />)}
+            </div>
+            <div className="grid grid-cols-5 gap-2">
+              {Array.from({ length: 5 }, (_, i) => (
+                <button key={i} type="button" disabled={i < heartCount || done} onClick={() => { const next = heartCount + 1; setHeartCount(next); if (next === 5) finish(); }} className="flex aspect-square items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-3xl transition hover:scale-105 active:scale-90 disabled:opacity-40">💗</button>
+              ))}
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">Si el tiempo se acaba, puedes intentarlo otra vez. ¡Tú puedes!</p>
           </div>
         ) : null}
 
         {index === 7 ? (
-          <div className="mx-auto mt-6 grid max-w-sm gap-2">
-            {["Hogar 🏡", "Invierno ❄️", "Silencio 🌙"].map((choice, i) => <button key={choice} type="button" onClick={() => i === 0 && finish()} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium transition hover:bg-pink/10">{choice}</button>)}
+          <div className="mx-auto mt-6 grid max-w-sm grid-cols-3 gap-3">
+            {memoryCards.map((card, i) => (
+              <button key={i} type="button" disabled={matched.includes(card.pair) || done} onClick={() => pickPair(i)} aria-label={`Carta ${i + 1}`} className="flex aspect-square items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-3xl transition hover:bg-pink/10 active:scale-95">
+                {matched.includes(card.pair) || memorySelected.includes(i) ? card.emoji : "❔"}
+              </button>
+            ))}
           </div>
         ) : null}
 
