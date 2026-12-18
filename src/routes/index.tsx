@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
-import { DistanceSection } from "@/components/love/DistanceSection";
-import { Finale } from "@/components/love/Finale";
-import { Gallery } from "@/components/love/Gallery";
+import { Journey } from "@/components/love/Journey";
+
+
 import { Hero } from "@/components/love/Hero";
-import { LoveLetter } from "@/components/love/LoveLetter";
-import { MessagesSection } from "@/components/love/MessagesSection";
-import { MusicPlayer } from "@/components/love/MusicPlayer";
-import { SectionNav } from "@/components/love/SectionNav";
-import { Timeline } from "@/components/love/Timeline";
+
+
+
+
+
 import { Welcome } from "@/components/love/Welcome";
 import { cn } from "@/lib/utils";
 
@@ -49,15 +49,8 @@ function Index() {
         className={cn("outline-hidden", !opened && "h-svh overflow-hidden")}
       >
         <Hero />
-        <Timeline />
-        <MessagesSection />
-        <Gallery />
-        <LoveLetter />
-        <MusicPlayer />
-        <DistanceSection />
-        <Finale />
+        <Journey />
       </main>
-      {opened ? <SectionNav /> : null}
     </>
   );
 }
