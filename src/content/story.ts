@@ -37,4 +37,4 @@ export const letter = {
 };
 
 export const song = { title: "", artist: "", youtubeId: "" };
-export const wishes = ["Que nunca nos falten las risas.", "Más partidas, conversaciones y llamadas.", "Que algún día podamos convertir la distancia en un abrazo, si los dos lo queremos.", "Que sigamos creciendo sin dejar de ser nosotros."];
+export const wishes = ["Que nunca nos falten las risas.", "Más partidas, conversaciones y llamadas.", "Que algún día podamos convertir la distancia en un abrazo, si los dos lo queremos.", "Que sigamos creciendo sin dejar de ser nosotros.", "Que cada mañana encuentres un motivo para sonreír.", "Que nunca dudes de lo especial y valiosa que eres.", "Que tengas paz en los días difíciles y alegría en los días bonitos.", "Que tus sueños encuentren caminos para hacerse realidad.", "Que siempre te sientas querida, respetada y libre de ser tú misma."];
