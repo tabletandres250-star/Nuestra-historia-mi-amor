@@ -25,17 +25,17 @@ const quotes = [
     date: "13 de diciembre de 2026",
   },
   {
-    text: "Aunque no me sienta bien y tenga un enredo de cosas, tú siempre estarás en mi corazón.",
+    text: "Aunque no me sienta bien y tenga un enrredo de cosas, tu siempre estarás en mi corazón.",
     author: "Ella",
     date: "15 de diciembre de 2026",
   },
   {
-    text: "Eres mi tranquilidad y paz en medio de la tormenta que tengo.",
+    text: "Mi bonito, muchas gracias por quedarte anoche y no dejarme sólita.",
     author: "Ella",
     date: "16 de diciembre de 2026",
   },
   {
-    text: "Otra mañana sin verte, mi bonito… te extraño, te quiero, te adoro y TE AMO.",
+    text: "Otra mañana sin verte mi bonito te extrañe, te extraño te quiero, te adoro Y TE AMO..",
     author: "Ella",
     date: "18 de diciembre de 2026",
   },
