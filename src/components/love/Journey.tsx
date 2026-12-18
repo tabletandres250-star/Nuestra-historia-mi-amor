@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Heart, Sparkles, Star, RefreshCw, CheckCircle2 } from "lucide-react";
+import { Heart, Sparkles, RefreshCw, CheckCircle2 } from "lucide-react";
 
 import { Timeline } from "./Timeline";
 import { MessagesSection } from "./MessagesSection";
@@ -31,7 +31,7 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
   const [letters, setLetters] = useState("");
   const [sequence, setSequence] = useState(0);
   const [done, setDone] = useState(false);
-  const info = GAME_INFO[index];
+  const info = GAME_INFO[index]!;
 
   function finish() {
     if (done) return;
