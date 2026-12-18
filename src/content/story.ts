@@ -15,8 +15,6 @@ export const timeline = [
   { icon: "spark", when: "2027", title: "Una nueva página para nosotros", text: "Todavía nos queda mucho por vivir. Aún no nos hemos visto en persona, pero eso no borra lo bonito que hemos construido ni lo que siento por ti. Si los dos queremos, que esta historia siga escribiéndose a nuestro ritmo." },
 ] as const;
 
-export const honestNote = "Esta línea del tiempo cuenta los recuerdos que me compartiste. El 1 de mayo de 2026 es la fecha que elegiste como comienzo de vuestra historia; el primer encuentro en Free Fire fue antes. La copia disponible de WhatsApp está incompleta y no contiene todas las conversaciones ni todos los registros de llamadas, así que no añadí cifras ni fechas que no se puedan confirmar.";
-
 export const photos: Photo[] = [
   { src: ella1, alt: "Su sonrisa durante una videollamada", caption: "Tu sonrisa es de mis cosas favoritas. ❤️" },
   { src: ella2, alt: "Ella frente al espejo", caption: "Qué bonita te ves, mi niña. 🥹" },
