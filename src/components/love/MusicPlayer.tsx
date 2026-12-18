@@ -1,5 +1,5 @@
 import { Music, Upload } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 
 import { Reveal, SectionHeading } from "./Reveal";
 
@@ -13,7 +13,7 @@ export function MusicPlayer() {
     };
   }, [audioUrl]);
 
-  function handleSongChange(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleSongChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
     setAudioUrl(URL.createObjectURL(file));
