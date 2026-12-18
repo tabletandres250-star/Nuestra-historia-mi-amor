@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Heart, Sparkles, RefreshCw, CheckCircle2 } from "lucide-react";
+import { Sparkles, RefreshCw, CheckCircle2 } from "lucide-react";
 
 import { Timeline } from "./Timeline";
 import { MessagesSection } from "./MessagesSection";
@@ -16,11 +16,9 @@ const GAME_INFO = [
   { title: "Adivina mis palabras", note: "¿Cuál de estas frases sí te escribí, mi amor?", kind: "phrase" },
   { title: "Un ramo para ti", note: "Toca tres florecitas para preparar un pequeño ramo lleno de cariño.", kind: "flowers" },
   { title: "Un recuerdo pieza por pieza", note: "Intercambia las piezas hasta completar una de tus fotografías.", kind: "photo" },
-  { title: "Ordena lo que siento", note: "Acomoda las letras y descubre la palabra que lo resume todo.", kind: "letters" },
-  { title: "¿Cuál es nuestra canción favorita?", note: "Elige la canción que tanto te gusta y que queremos guardar en nuestra historia.", kind: "song" },
-  { title: "Un mensaje que nos acerca", note: "Aunque estemos lejos, hay algo que siempre te llevo conmigo. ¿Qué es?", kind: "message" },
-  { title: "Un pequeño latido", note: "Toca los cinco corazones antes de que termine la cuenta.", kind: "countdown" },
-  { title: "Parejas que se encuentran", note: "Encuentra las tres parejas escondidas para llegar a tus deseos.", kind: "pairs" },
+  { title: "Nuestra canción", note: "Elige la canción que forma parte de nuestra historia.", kind: "song" },
+  { title: "¿Dónde te llevo siempre?", note: "Elige el lugar donde guardo todo el cariño que siento por ti.", kind: "message" },
+  { title: "Parejas que se encuentran", note: "Encuentra las cuatro parejas: corazón, luna, flor y estrella.", kind: "pairs" },
 ] as const;
 
 const memoryCards = [
@@ -38,26 +36,10 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
   const [done, setDone] = useState(false);
   const [photoTiles, setPhotoTiles] = useState([2, 0, 3, 1]);
   const [photoSelected, setPhotoSelected] = useState<number | null>(null);
-  const [letters, setLetters] = useState("");
-  const [heartCount, setHeartCount] = useState(0);
   const [flowerCount, setFlowerCount] = useState(0);
-  const [seconds, setSeconds] = useState(8);
   const [matched, setMatched] = useState<string[]>([]);
   const [memorySelected, setMemorySelected] = useState<number[]>([]);
   const [choiceMessage, setChoiceMessage] = useState("");
-
-  useEffect(() => {
-    if (index !== 6 || done || heartCount >= 5) return;
-    const timer = window.setInterval(() => setSeconds(s => Math.max(0, s - 1)), 1000);
-    return () => window.clearInterval(timer);
-  }, [index, done, heartCount]);
-
-  useEffect(() => {
-    if (index === 6 && seconds === 0 && heartCount < 5 && !done) {
-      setHeartCount(0);
-      setSeconds(8);
-    }
-  }, [index, seconds, heartCount, done]);
 
   function finish() {
     if (!done) setDone(true);
@@ -82,13 +64,6 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
     setPhotoTiles(next);
     setPhotoSelected(null);
     if (next.every((tile, i) => tile === i)) finish();
-  }
-
-  function addLetter(letter: string) {
-    if (letters.includes(letter)) return;
-    const next = letters + letter;
-    setLetters(next);
-    if (next === "AMOR") finish();
   }
 
   function pickPair(id: number) {
@@ -166,16 +141,6 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
         ) : null}
 
         {index === 3 ? (
-          <div className="mt-6">
-            <p className="mb-4 font-display text-3xl tracking-[0.35em] text-pink">{letters ? letters.split("").join(" ") : "_ _ _ _"}</p>
-            <div className="flex justify-center gap-3">
-              {["M", "R", "A", "O"].map(letter => <button key={letter} type="button" disabled={letters.includes(letter) || done} onClick={() => addLetter(letter)} className="size-12 rounded-xl border border-pink/25 bg-pink/10 text-xl font-bold disabled:opacity-30">{letter}</button>)}
-            </div>
-            <button type="button" onClick={() => setLetters("")} className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground"><RefreshCw className="size-3" /> Reiniciar letras</button>
-          </div>
-        ) : null}
-
-        {index === 4 ? (
           <div className="mx-auto mt-6 grid max-w-md gap-2">
             {["A dónde vamos — Morat", "Cómo te atreves — Morat", "Besos en guerra — Morat"].map((song, i) => (
               <button key={song} type="button" disabled={done} onClick={() => answer(i === 2, "Pista: es la canción que tanto te gusta.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium hover:bg-pink/10">{song}</button>
@@ -184,7 +149,7 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
           </div>
         ) : null}
 
-        {index === 5 ? (
+        {index === 4 ? (
           <div className="mx-auto mt-6 grid max-w-md gap-2">
             {["En mi corazón 💗", "En mi bolsillo", "En mis zapatos"].map((choice, i) => (
               <button key={choice} type="button" disabled={done} onClick={() => answer(i === 0, "Pista: es un lugar muy especial donde guardo todo lo que siento por ti.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 font-medium hover:bg-pink/10">{choice}</button>
@@ -193,25 +158,7 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
           </div>
         ) : null}
 
-        {index === 6 ? (
-          <div className="mt-6">
-            <div className="mb-3 flex items-center justify-center gap-2">
-              <span className="font-display text-3xl font-semibold tabular-nums text-pink">{seconds}</span>
-              <span className="text-sm text-muted-foreground">segundos</span>
-            </div>
-            <div className="mb-4 flex justify-center gap-2" aria-label={`${heartCount} de 5 corazones`}>
-              {Array.from({ length: 5 }, (_, i) => <Heart key={i} className={`size-6 ${i < heartCount ? "fill-pink text-pink" : "text-muted-foreground/30"}`} />)}
-            </div>
-            <div className="grid grid-cols-5 gap-2">
-              {Array.from({ length: 5 }, (_, i) => (
-                <button key={i} type="button" disabled={i < heartCount || done} onClick={() => { const next = heartCount + 1; setHeartCount(next); if (next === 5) finish(); }} className="flex aspect-square items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-3xl transition hover:scale-105 active:scale-90 disabled:opacity-40">💗</button>
-              ))}
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">Si el tiempo se acaba, puedes intentarlo otra vez. ¡Tú puedes!</p>
-          </div>
-        ) : null}
-
-        {index === 7 ? (
+        {index === 5 ? (
           <div className="mx-auto mt-6 grid max-w-sm grid-cols-4 gap-2 sm:gap-3">
             {memoryCards.map((card, i) => (
               <button key={i} type="button" disabled={matched.includes(card.pair) || done} onClick={() => pickPair(i)} aria-label={`Carta ${i + 1}`} className="flex aspect-square items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-3xl transition hover:bg-pink/10 active:scale-95">
@@ -235,7 +182,7 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
 
 export function Journey() {
   const [stage, setStage] = useState(0);
-  const unlocked = ["historia", ...(stage >= 1 ? ["mensajes"] : []), ...(stage >= 2 ? ["momentos"] : []), ...(stage >= 3 ? ["recuerdos"] : []), ...(stage >= 4 ? ["carta"] : []), ...(stage >= 5 ? ["musica"] : []), ...(stage >= 6 ? ["distancia"] : []), ...(stage >= 7 ? ["final"] : []), ...(stage >= 8 ? ["deseos"] : [])];
+  const unlocked = ["historia", ...(stage >= 1 ? ["mensajes"] : []), ...(stage >= 2 ? ["momentos"] : []), ...(stage >= 3 ? ["recuerdos"] : []), ...(stage >= 4 ? ["carta"] : []), ...(stage >= 5 ? ["musica"] : []), ...(stage >= 8 ? ["distancia", "final", "deseos"] : [])];
 
   useEffect(() => {
     if (stage === 0) return;
@@ -256,12 +203,12 @@ export function Journey() {
       {stage === 3 ? <MiniGame key={3} index={3} onComplete={() => setStage(4)} /> : null}
       {stage >= 5 ? <div className="animate-unlock"><MusicPlayer /></div> : null}
       {stage === 4 ? <MiniGame key={4} index={4} onComplete={() => setStage(5)} /> : null}
-      {stage >= 6 ? <div className="animate-unlock"><DistanceSection /></div> : null}
-      {stage === 5 ? <MiniGame key={5} index={5} onComplete={() => setStage(6)} /> : null}
-      {stage >= 7 ? <div className="animate-unlock"><Finale /></div> : null}
-      {stage === 6 ? <MiniGame key={6} index={6} onComplete={() => setStage(7)} /> : null}
+      {stage >= 8 ? <div className="animate-unlock"><DistanceSection /></div> : null}
+      {stage === 5 ? <MiniGame key={5} index={5} onComplete={() => setStage(8)} /> : null}
+      {stage >= 8 ? <div className="animate-unlock"><Finale /></div> : null}
+      
       {stage >= 8 ? <div className="animate-unlock"><WishesSection /></div> : null}
-      {stage === 7 ? <MiniGame key={7} index={7} onComplete={() => setStage(8)} /> : null}
+      
       <SectionNav unlocked={unlocked} />
     </>
   );
