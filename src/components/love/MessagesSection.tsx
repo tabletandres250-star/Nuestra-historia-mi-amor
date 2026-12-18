@@ -93,7 +93,7 @@ export const moments = [
 export function MessagesSection() {
   return (
     <section id="mensajes" aria-labelledby="mensajes-titulo" className="scroll-mt-8 px-5 py-20 sm:py-28">
-      <SectionHeading eyebrow="Palabras que se quedan" title="Lo que te he dicho, mi amor" id="mensajes-titulo">
+      <SectionHeading eyebrow="Palabras que se quedan" title="Lo que te he dicho" id="mensajes-titulo">
         Mis palabras para ti, escogidas de los mensajes que te escribí. Aquí solo aparecen frases mías para ti.
       </SectionHeading>
 
