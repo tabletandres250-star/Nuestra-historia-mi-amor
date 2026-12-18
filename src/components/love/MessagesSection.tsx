@@ -2,78 +2,99 @@ import { CalendarDays, Heart, MessageCircle, Quote, Sparkles } from "lucide-reac
 
 import { Reveal, SectionHeading } from "./Reveal";
 
+// Estos tres contadores se conservan exactamente como estaban.
 const stats = [
   { value: "7", label: "«te amo»" },
   { value: "10", label: "«te quiero»" },
   { value: "3", label: "«te adoro»" },
-  { value: "7", label: "«te extraño»" },
-  { value: "12", label: "«mi amor»" },
-  { value: "8", label: "«mi vida»" },
-  { value: "8", label: "«mi bonito»" },
-  { value: "3", label: "«mi bonita»" },
 ];
 
 const quotes = [
   {
-    text: "Quiero que comiences tu día sabiendo lo mucho que te quiero y lo importante que eres para mí.",
+    text: "Buenos días, mi bonita. Espero que hayas descansado muy bien y que hoy tengas un día precioso, que te pasen cosas lindas, que sonrías mucho y que todo te salga de maravilla. Quiero que comiences tu día sabiendo lo mucho que te quiero y lo importante que eres para mí. Hoy me desperté y me pareció extraño no verte en la llamada, porque como ya sabes, tenemos esa costumbre tan bonita de quedarnos dormidos juntos y que, al despertar, lo primero que haga sea verte ahí, aunque sea a través de una pantalla. Me acostumbré a despertar y encontrar tu carita, a saber que estás ahí, y hoy sentí raro no verte. Creo que anoche, como se fue la luz, también se pudo haber ido la señal y por eso se cortó la llamada. No sé si fue eso, pero supongo que pudo pasar. Quería preguntarte si todo está bien, bonita, si pudiste descansar y si estás bien. No te preocupes, no te lo pregunto como un reclamo, simplemente me hizo falta despertar y encontrarte en nuestra llamadita, como siempre. Son esas pequeñas costumbres que, aunque parezcan sencillas, significan muchísimo para mí. Te extrañé, mi vida. Extrañé verte, escucharte y tener ese pedacito de ti acompañándome al despertar. Ojalá hubiera podido abrir los ojitos y encontrarte ahí, como tantas otras mañanas. Pero bueno, espero que hayas tenido una noche tranquila y que hayas descansado muchísimo. Quiero que sepas que te amo, que te quiero y que te adoro con todo mi corazón. Me encanta compartir esos pequeños momentos contigo, incluso cuando no estamos hablando y simplemente estamos acompañándonos. Para mí, eso también es una manera muy bonita de estar cerquita de ti. Cuídate mucho hoy, mi niña. No olvides comer bien, tomar agüita, descansar cuando lo necesites y tratarte con mucho cariño. Deseo de corazón que tengas un día tranquilo, bonito y lleno de motivos para sonreír. Y recuerda que aquí hay alguien que te piensa, que te extraña, que se alegra de saber de ti y que te quiere muchísimo. Te mando muchos besitos y un abrazo enorme, de esos que quisiera darte en persona y no tener que conformarme solamente con imaginarlo. Espero saber de ti cuando puedas. Te amo muchísimo, mi bonita. Que tengas un hermoso día.",
     author: "Tú",
     date: "12 de diciembre de 2026",
   },
   {
-    text: "Muchas gracias por darme tanta paz y tranquilidad en cada llamada… nunca olvides lo importante que eres para mí.",
-    author: "Ella",
+    text: "Buenas noches, preciosa. Espero que tengas una noche bonita y tranquila, que descanses mucho y que mañana despiertes con esa sonrisa tan linda que tienes. No quería dejar pasar la noche sin desearte dulces sueños y recordarte lo hermosa, chula y especial que eres. Cuídate mucho, guapa. Que descanses.",
+    author: "Tú",
     date: "13 de diciembre de 2026",
   },
   {
-    text: "Aunque no me sienta bien y tenga un enrredo de cosas, tu siempre estarás en mi corazón.",
-    author: "Ella",
+    text: "Isa, gracias por responderme y por ser sincera conmigo. No quiero que te sientas culpable por lo que estoy sintiendo, tampoco quiero que pienses que tienes que estar bien por mí o darme algo que ahora mismo no puedes ofrecerme.",
+    author: "Tú",
+    date: "13 de diciembre de 2026",
+  },
+  {
+    text: "Ay, Isa, mi bonita. No sabes cuánto valoro tus palabras y lo bonito que ha sido compartir tantos momentos contigo. Tú también has llegado a mi vida de una manera muy especial y créeme que guardo cada llamada, cada conversación y cada momento con muchísimo cariño. No quiero que pienses que por todo lo que hemos hablado voy a dejar de tenerte cariño o que voy a desaparecer de tu vida. No se trata de eso. Yo también te extraño y voy a extrañar muchísimo esos momentos nuestros. Solamente quiero que estés bien, que encuentres esa tranquilidad que tanto necesitas y que puedas ir resolviendo todo lo que llevas dentro, sin sentirte presionada. No tienes que agradecerme por darte paz, porque cada momento que compartí contigo también nació de mi corazón. Te quiero muchísimo, Isa, y espero que nunca dudes de lo especial que eres para mí.",
+    author: "Tú",
+    date: "13 de diciembre de 2026",
+  },
+  {
+    text: "Isa, ¿quieres saber qué espacio ocupas en mi vida? Sinceramente, ocupas un lugar enorme. No eres simplemente alguien con quien hablo, alguien con quien paso el rato o una persona más que llegó a mi vida. Eres alguien de quien me enamoré, alguien que me gusta muchísimo y por quien siento algo que nunca he considerado un juego.",
+    author: "Tú",
+    date: "13 de diciembre de 2026",
+  },
+  {
+    text: "Te extraño tantito.",
+    author: "Tú",
+    date: "14 de diciembre de 2026",
+  },
+  {
+    text: "Yo también te quiero 🫶🏻",
+    author: "Tú",
     date: "15 de diciembre de 2026",
   },
   {
-    text: "Mi bonito, muchas gracias por quedarte anoche y no dejarme sólita.",
-    author: "Ella",
-    date: "16 de diciembre de 2026",
+    text: "Tranquila no pasa nada tú sabes que yo te quiero te amo y te adoro 🫶🏻",
+    author: "Tú",
+    date: "15 de diciembre de 2026",
   },
   {
-    text: "Otra mañana sin verte mi bonito te extrañe, te extraño te quiero, te adoro Y TE AMO..",
-    author: "Ella",
-    date: "18 de diciembre de 2026",
+    text: "Piensa bien qué es lo que quieres hacer qué es lo que dice tu corazón y hazlo recuerda cualquiera que sea la decisión que tome Yo siempre voy a estar aquí para ti",
+    author: "Tú",
+    date: "16 de diciembre de 2026",
   },
 ];
 
 const moments = [
   {
     date: "12 DIC",
-    title: "Despertar acompañados",
-    text: "En el chat recuerdan la costumbre de quedarse dormidos en llamada y despertar encontrándose al otro lado de la pantalla.",
+    title: "Un buenos días que llevaba el corazón entero",
+    text: "Le escribiste un mensaje largo a tu bonita: le deseaste un día precioso, le contaste cuánto extrañabas despertar viéndola en la llamada y le recordaste cuánto la querías.",
   },
   {
     date: "13 DIC",
-    title: "Palabras que dieron calma",
-    text: "Ella agradece la paz y tranquilidad que siente en sus llamadas y dice que guarda esos momentos en su corazón.",
+    title: "Dulces sueños, preciosa",
+    text: "Antes de dormir le deseaste una noche tranquila y le recordaste lo hermosa, chula y especial que es para ti.",
+  },
+  {
+    date: "13 DIC",
+    title: "Un lugar enorme en tu vida",
+    text: "Le explicaste que no era una persona más para ti: era alguien de quien te enamoraste y por quien sentías algo que nunca consideraste un juego.",
+  },
+  {
+    date: "14 DIC",
+    title: "La extrañabas",
+    text: "En medio de la conversación le dejaste una frase sencilla y cariñosa: «Te extraño tantito».",
   },
   {
     date: "15 DIC",
-    title: "Un lugar en el corazón",
-    text: "Entre mensajes de cariño, ella escribe que, aunque esté pasando por un enredo de cosas, él seguirá en su corazón.",
+    title: "Se lo dijiste sin rodeos",
+    text: "Le recordaste que la querías, la amabas y la adorabas, con ese mensaje que terminaste acompañando con un 🫶🏻.",
   },
   {
     date: "16 DIC",
-    title: "Quedarse cuando hacía falta",
-    text: "Ella agradece que él se quedara acompañándola la noche anterior y no la dejara solita.",
-  },
-  {
-    date: "18 DIC",
-    title: "Un buenos días lleno de cariño",
-    text: "Ella le pregunta cómo amaneció, cómo durmió y cómo se siente; también le recuerda comer y tomar agua.",
+    title: "Estar ahí, respetando su decisión",
+    text: "Le dijiste que escuchara su corazón y que, cualquiera que fuera la decisión que tomara, tú siempre estarías ahí para ella.",
   },
 ];
 
 export function MessagesSection() {
   return (
     <section id="mensajes" aria-labelledby="mensajes-titulo" className="scroll-mt-8 px-5 py-20 sm:py-28">
-      <SectionHeading eyebrow="Palabras que se quedan" title="Lo que hemos dicho" id="mensajes-titulo">
-        Un pedacito de las palabras y los momentos que aparecen en nuestro chat.
+      <SectionHeading eyebrow="Palabras que se quedan" title="Lo que le has dicho" id="mensajes-titulo">
+        Tus palabras para ella, escogidas de los mensajes que compartiste. Aquí solo aparecen frases escritas por ti.
       </SectionHeading>
 
       <Reveal className="mx-auto max-w-4xl">
@@ -83,7 +104,7 @@ export function MessagesSection() {
             <span>1.443 mensajes · del 11 al 18 de diciembre de 2026</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-3 gap-3">
             {stats.map((item) => (
               <div key={item.label} className="rounded-2xl border border-pink/20 bg-pink/5 px-3 py-4 text-center">
                 <p className="font-display text-3xl font-semibold text-pink sm:text-4xl">{item.value}</p>
@@ -93,14 +114,14 @@ export function MessagesSection() {
           </div>
 
           <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
-            Apariciones de estas expresiones en el archivo exportado. El registro disponible cubre esas fechas y no representa necesariamente todas las conversaciones que han tenido.
+            Estos tres contadores se mantienen tal como estaban en la versión anterior. Las citas de abajo son únicamente mensajes tuyos.
           </p>
         </div>
       </Reveal>
 
-      <div className="mx-auto mt-8 grid max-w-4xl gap-4 md:grid-cols-2">
+      <div className="mx-auto mt-8 grid max-w-4xl gap-4">
         {quotes.map((quote, index) => (
-          <Reveal key={quote.date + quote.author} delay={index * 45}>
+          <Reveal key={quote.date + index} delay={index * 35}>
             <blockquote className="glass shadow-soft h-full rounded-2xl p-5 sm:p-6">
               <Quote className="mb-3 size-5 text-pink" aria-hidden="true" />
               <p className="font-display text-lg leading-relaxed">“{quote.text}”</p>
@@ -117,11 +138,11 @@ export function MessagesSection() {
         <div className="glass shadow-soft rounded-3xl p-5 sm:p-8">
           <div className="mb-5 flex items-center gap-2">
             <CalendarDays className="size-5 text-pink" />
-            <h3 className="font-display text-2xl font-semibold">Pequeños momentos que quedaron</h3>
+            <h3 className="font-display text-2xl font-semibold">Momentos que tú le dedicaste</h3>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {moments.map((moment) => (
-              <article key={moment.date} className="rounded-2xl border border-pink/20 bg-background/30 p-4">
+              <article key={moment.date + moment.title} className="rounded-2xl border border-pink/20 bg-background/30 p-4">
                 <p className="text-xs font-semibold tracking-widest text-pink">{moment.date} · 2026</p>
                 <h4 className="mt-1 font-semibold">{moment.title}</h4>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{moment.text}</p>
@@ -130,7 +151,7 @@ export function MessagesSection() {
           </div>
           <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
             <Sparkles className="size-3.5 text-pink" />
-            Frases y momentos seleccionados del archivo exportado de WhatsApp.
+            Selección de mensajes escritos por ti en el archivo exportado.
             <Heart className="size-3.5 fill-current text-pink" />
           </p>
         </div>
