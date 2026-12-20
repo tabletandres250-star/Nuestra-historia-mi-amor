@@ -13,12 +13,12 @@ import { WishesSection } from "./WishesSection";
 import { SectionNav } from "./SectionNav";
 
 const GAME_INFO = [
-  { title: "Adivina mis palabras", note: "¿Cuál de estas frases sí te escribí, mi amor?", kind: "phrase" },
-  { title: "Un ramo para ti", note: "Toca tres florecitas para preparar un pequeño ramo lleno de cariño.", kind: "flowers" },
+  { title: "Un corazón para ti", note: "Toca el corazón para recibir una sorpresa llena de cariño.", kind: "heart" },
+  { title: "Parejas de recuerdos", note: "Voltea dos cartas por turno y encuentra las cuatro parejas iguales. Si no coinciden, se esconderán otra vez.", kind: "memory" },
   { title: "Un recuerdo pieza por pieza", note: "Intercambia las piezas hasta completar una de tus fotografías.", kind: "photo" },
   { title: "Nuestra canción", note: "Elige la canción que forma parte de nuestra historia.", kind: "song" },
   { title: "¿Dónde te llevo siempre?", note: "Elige el lugar donde guardo todo el cariño que siento por ti.", kind: "message" },
-  { title: "Parejas que se encuentran", note: "Encuentra las cuatro parejas: corazón, luna, flor y estrella.", kind: "pairs" },
+  { title: "Un camino hasta ti", note: "Une nuestros dos corazones siguiendo el camino en el orden correcto. Primero toca la estrella 1, luego la 2 y finalmente la 3.", kind: "path" },
 ] as const;
 
 const memoryCards = [
@@ -26,19 +26,19 @@ const memoryCards = [
   { emoji: "🌙", pair: "moon" },
   { emoji: "🌷", pair: "flower" },
   { emoji: "⭐", pair: "star" },
-  { emoji: "🌟", pair: "star" },
-  { emoji: "🌸", pair: "flower" },
-  { emoji: "💞", pair: "heart" },
-  { emoji: "🌛", pair: "moon" },
+  { emoji: "⭐", pair: "star" },
+  { emoji: "🌷", pair: "flower" },
+  { emoji: "💗", pair: "heart" },
+  { emoji: "🌙", pair: "moon" },
 ];
 
 function MiniGame({ index, onComplete }: { index: number; onComplete: () => void }) {
   const [done, setDone] = useState(false);
   const [photoTiles, setPhotoTiles] = useState([2, 0, 3, 1]);
   const [photoSelected, setPhotoSelected] = useState<number | null>(null);
-  const [flowerCount, setFlowerCount] = useState(0);
   const [matched, setMatched] = useState<string[]>([]);
   const [memorySelected, setMemorySelected] = useState<number[]>([]);
+  const [pathProgress, setPathProgress] = useState(0);
   const [choiceMessage, setChoiceMessage] = useState("");
 
   function finish() {
@@ -67,20 +67,21 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
   }
 
   function pickPair(id: number) {
-    if (done || matched.includes(memoryCards[id]!.pair) || memorySelected.includes(id)) return;
+    if (done || memorySelected.includes(id) || matched.includes(memoryCards[id]!.pair)) return;
     if (memorySelected.length === 0) {
       setMemorySelected([id]);
       return;
     }
     const first = memorySelected[0]!;
-    const pair = memoryCards[id]!.pair;
-    if (memoryCards[first]!.pair === pair) {
-      const next = [...matched, pair];
+    const secondPair = memoryCards[id]!.pair;
+    if (memoryCards[first]!.pair === secondPair) {
+      const next = [...matched, secondPair];
       setMatched(next);
       setMemorySelected([]);
       if (next.length === 4) finish();
     } else {
-      setMemorySelected([id]);
+      setMemorySelected([first, id]);
+      window.setTimeout(() => setMemorySelected(current => current.length === 2 && current[0] === first && current[1] === id ? [] : current), 750);
     }
   }
 
@@ -97,29 +98,23 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{info.note}</p>
 
         {index === 0 ? (
-          <div className="mx-auto mt-6 grid max-w-md gap-2 text-left">
-            {[
-              "Mañana te compro la luna.",
-              "Yo siempre voy a estar aquí para ti.",
-              "Eres mi casualidad favorita.",
-            ].map((phrase, i) => (
-              <button key={phrase} type="button" disabled={done} onClick={() => answer(i === 1, "Pista: es la frase en la que te prometo acompañarte, sin presionarte.")} className="rounded-xl border border-pink/20 bg-pink/5 px-4 py-3 text-sm transition hover:bg-pink/10">
-                {phrase}
-              </button>
-            ))}
-            {choiceMessage && !done ? <p role="status" className="text-sm text-pink">{choiceMessage}</p> : null}
+          <div className="mx-auto mt-6">
+            <button type="button" disabled={done} onClick={finish} aria-label="Tocar el corazón" className="mx-auto flex size-28 items-center justify-center rounded-full border-2 border-pink/30 bg-pink/10 text-6xl shadow-soft transition hover:scale-110 active:scale-95 disabled:opacity-60">💗</button>
+            <p className="mt-3 text-sm font-medium text-pink">Un solo toque para abrir esta pequeña sorpresa.</p>
           </div>
         ) : null}
 
         {index === 1 ? (
-          <div className="mx-auto mt-6 max-w-md">
-            <p className="mb-3 text-sm text-muted-foreground">Prepara tu ramito tocando las florecitas. ¡No hay respuestas incorrectas!</p>
-            <div className="flex justify-center gap-3">
-              {["🌷", "🌸", "🌼"].map((flower, i) => (
-                <button key={i} type="button" disabled={done || flowerCount >= 3} onClick={() => { const next = flowerCount + 1; setFlowerCount(next); if (next === 3) finish(); }} className="flex size-16 items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-4xl transition hover:scale-110 active:scale-95 disabled:opacity-50" aria-label="Añadir una flor">{flower}</button>
+          <div className="mx-auto mt-6 max-w-sm">
+            <p className="mb-3 text-sm text-muted-foreground">Voltea dos cartas por turno. Encuentra las cuatro parejas iguales; si no coinciden, se darán vuelta de nuevo.</p>
+            <div className="grid grid-cols-4 gap-2 sm:gap-3">
+              {memoryCards.map((card, i) => (
+                <button key={i} type="button" disabled={matched.includes(card.pair) || memorySelected.includes(i) || done || memorySelected.length === 2} onClick={() => pickPair(i)} aria-label={memorySelected.includes(i) || matched.includes(card.pair) ? `Carta ${card.emoji}` : `Carta oculta ${i + 1}`} className="flex aspect-square items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-3xl transition hover:bg-pink/10 active:scale-95">
+                  {matched.includes(card.pair) || memorySelected.includes(i) ? card.emoji : "❔"}
+                </button>
               ))}
             </div>
-            <p className="mt-3 text-sm font-medium text-pink">{flowerCount} de 3 flores reunidas 🌷</p>
+            <p className="mt-3 text-sm font-medium text-pink">{matched.length} de 4 parejas encontradas 💗</p>
           </div>
         ) : null}
 
@@ -159,12 +154,26 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
         ) : null}
 
         {index === 5 ? (
-          <div className="mx-auto mt-6 grid max-w-sm grid-cols-4 gap-2 sm:gap-3">
-            {memoryCards.map((card, i) => (
-              <button key={i} type="button" disabled={matched.includes(card.pair) || done} onClick={() => pickPair(i)} aria-label={`Carta ${i + 1}`} className="flex aspect-square items-center justify-center rounded-2xl border border-pink/20 bg-pink/5 text-3xl transition hover:bg-pink/10 active:scale-95">
-                {matched.includes(card.pair) || memorySelected.includes(i) ? card.emoji : "❔"}
-              </button>
-            ))}
+          <div className="mx-auto mt-6 max-w-sm">
+            <p className="mb-4 text-sm text-muted-foreground">Ayúdanos a encontrarnos: toca las estrellas en orden, del 1 al 3. Si te equivocas, puedes volver a intentarlo.</p>
+            <div className="flex items-center justify-center gap-3">
+              {[1, 2, 3].map((step) => (
+                <button key={step} type="button" disabled={done || step <= pathProgress} onClick={() => {
+                  if (step === pathProgress + 1) {
+                    const next = pathProgress + 1;
+                    setPathProgress(next);
+                    if (next === 3) finish();
+                  } else {
+                    setPathProgress(0);
+                    setChoiceMessage("¡Casi! Prueba siguiendo las estrellas 1, 2 y 3. ✨");
+                  }
+                }} className={`flex size-16 items-center justify-center rounded-full border-2 text-2xl transition active:scale-95 ${step <= pathProgress ? "border-pink bg-pink/20" : "border-pink/30 bg-pink/5 hover:bg-pink/10"}`} aria-label={`Estrella ${step}`}>
+                  {step <= pathProgress ? "💗" : "⭐"}
+                </button>
+              ))}
+            </div>
+            <p className="mt-4 text-sm font-medium text-pink">{pathProgress} de 3 estrellas conectadas ✨</p>
+            {choiceMessage && !done ? <p role="status" className="mt-2 text-sm text-pink">{choiceMessage}</p> : null}
           </div>
         ) : null}
 
