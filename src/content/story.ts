@@ -24,16 +24,23 @@ export const photos: Photo[] = [
 ];
 
 export const letter = {
-  opening: "Mi amor:",
+  opening: "Mi bonita, mi amor, mi vida. ❤️",
   paragraphs: [
-    "Quería regalarte algo que no fuera solamente un mensaje, sino un pequeño lugar donde pudiéramos mirar todo lo que nos ha traído hasta aquí.",
-    "A veces vuelvo al principio y me da mucha ternura pensar que todo empezó en una partida de Isla Social en Free Fire. Te mandé solicitud, me aceptaste y al comienzo apenas hablábamos. Había partidas, saludos cortitos y esas idas y vueltas en las que desaparecíamos y luego volvíamos a coincidir.",
-    "Con el tiempo empezamos a jugar más seguido y a hablar por TikTok. Poco a poco hubo más confianza: nos contábamos nuestras cosas, nos preguntábamos cómo estábamos, si habíamos comido y cómo nos había ido. Después llegó WhatsApp, las llamadas y esas noches en las que nos quedábamos dormidos acompañándonos a la distancia.",
-    "Para mí, el 1 de mayo de 2026 es el comienzo de nuestra historia. Sé que no están todos los mensajes y que todavía no nos hemos visto en persona, pero eso no hace que lo que siento sea menos real. No necesito inventar recuerdos ni prometer cosas imposibles: me basta con valorar cada momento que hemos compartido.",
-    "No quiero que esta sorpresa te haga sentir presión. Quiero que la recibas como lo que es: un regalo hecho con cariño, para decirte que me alegra haberte encontrado y que, si tú también quieres, me encantaría seguir construyendo esta historia contigo, paso a paso.",
+    "Quiero que leas esta carta con calma, porque hay muchas cosas que quiero decirte y que a veces no sé cómo explicarte. Cuando se trata de ti me cuesta encontrar una manera de explicar todo lo que pasa por mi corazón.",
+    "Primero que nada, quiero que nunca dudes de lo especial que eres para mí. No eres simplemente alguien con quien hablo o con quien paso el rato. Eres alguien de quien me enamoré, alguien que me gusta muchísimo y por quien siento algo que jamás he considerado un juego. Ocupas un lugar enorme en mi vida.",
+    "Mi bonita, si supieras lo mucho que me encanta verte, escuchar tu voz y encontrarme con esa carita tuya que tanto me gusta. Eres preciosa. Tienes algo que me encanta, algo que hace que pueda quedarme mirándote y olvidarme de todo lo demás. Esos ojitos tuyos que me matan y me enamoran. A veces con solo verte ya consigues cambiar mi ánimo.",
+    "Me encanta compartir contigo incluso las cosas más pequeñas. No siempre necesitamos hacer algo extraordinario para que un momento sea especial. A veces basta con hablar un ratito, reírnos por cualquier tontería, jugar, contarnos cómo estuvo nuestro día o simplemente acompañarnos. Incluso cuando no estamos hablando y cada uno está haciendo sus cosas, significan muchísimo para mí.",
+    "También quiero que sepas que no tienes que enfrentar todo sola. Si algún día estás triste, si tienes un mal día o simplemente necesitas desahogarte, quiero que sepas que puedes contar conmigo. Quisiera poder estar ahí para escucharte, acompañarte, darte un abrazo y hacerte sentir que no estás sola. No siempre voy a tener las respuestas para todo, pero sí puedo ofrecerte mi compañía, mi cariño y mis ganas de apoyarte.",
+    "Quiero estar para ti en los días bonitos y también en los complicados. No solamente cuando estés feliz o cuando todo esté bien. También quiero acompañarte cuando estés cansada, cuando tengas miedo, cuando no sepas qué hacer o cuando necesites un poquito de tranquilidad. Puedes ser tú, con tus días buenos, tus días malos, tus preocupaciones y tus sentimientos.",
+    "Hay una frase que una vez te dije y que quiero volver a repetirte: para todo hay solución, menos para dejar de amar. Y es que cuando quiero algo de verdad, busco la forma de conseguirlo, de cuidarlo y de hacerlo funcionar. No quiero prometerte que todo será perfecto, porque sé que podemos equivocarnos, pero sí quiero prometerte que mis sentimientos son sinceros y que, mientras los dos queramos caminar juntos, voy a poner de mi parte para que lo nuestro siga creciendo.",
+    "Y hay algo muy bonito que me pasa contigo: tu carita y tú me transmiten tranquilidad y paz. Hay momentos en los que simplemente verte o escucharte me hace sentir mejor. Me gusta esa sensación de tenerte cerquita, de saber de ti y de poder compartir un ratito contigo. Son detalles que quizás parecen pequeños, pero que yo guardo con muchísimo cariño.",
+    "Mi niña, no sé si alguna vez voy a encontrar las palabras exactas para explicarte cuánto te amo, cuánto te quiero y cuánto te adoro. Pero quiero que sepas que nada de lo que te digo es por compromiso. Todo lo que te expreso sale de mi corazón. No te escribo todo esto para que me prometas nada ni para que sientas que tienes que responderme de alguna manera. Te lo escribo porque quiero que conozcas lo que hay en mi corazón.",
+    "Si pudiera pedir algo, sería poder seguir compartiendo muchos días contigo. Seguir deseándote buenos días, preguntarte cómo estás, molestarte un poquito, hacerte reír, jugar contigo y terminar el día deseándote buenas noches. Quiero seguir creando recuerdos, de esos que después podamos recordar y que nos saquen una sonrisa.",
+    "Te amo muchísimo, mi amor. Te quiero, te adoro y deseo de todo corazón que sigamos así, cerquita aunque sea a través de una pantalla. Y nunca olvides que aquí tienes a alguien que te piensa, que se preocupa por ti, que quiere verte bien y que desea seguir estando a tu lado.",
+    "Te mando muchísimos besitos y un abrazo enorme, de esos que quisiera darte ahora mismo y no soltarte durante un buen rato.",
   ],
-  closing: "Feliz Año Nuevo, mi amor. Que 2027 nos encuentre con más motivos para sonreír.",
-  signature: "Con todo mi cariño, quien te quiere",
+  closing: "Te amo, mi bonita. ❤️‍🩹",
+  signature: "Con muchísimo amor, tu niño.",
 };
 
 export const song = { title: "", artist: "", youtubeId: "" };
