@@ -13,12 +13,12 @@ import { WishesSection } from "./WishesSection";
 import { SectionNav } from "./SectionNav";
 
 const GAME_INFO = [
-  { title: "Un corazón para ti", note: "Toca el corazón para recibir una sorpresa llena de cariño.", kind: "heart" },
+  { title: "Arma nuestra frase", note: "Ordena las seis palabras para descubrir la frase escondida. Elige cada palabra en el orden correcto.", kind: "phrase" },
   { title: "Parejas de recuerdos", note: "Voltea dos cartas por turno y encuentra las cuatro parejas iguales. Si no coinciden, se esconderán otra vez.", kind: "memory" },
   { title: "Un recuerdo pieza por pieza", note: "Intercambia las piezas hasta completar una de tus fotografías.", kind: "photo" },
   { title: "Nuestra canción", note: "Elige la canción que forma parte de nuestra historia.", kind: "song" },
   { title: "¿Dónde te llevo siempre?", note: "Elige el lugar donde guardo todo el cariño que siento por ti.", kind: "message" },
-  { title: "Un camino hasta ti", note: "Une nuestros dos corazones siguiendo el camino en el orden correcto. Primero toca la estrella 1, luego la 2 y finalmente la 3.", kind: "path" },
+  { title: "El código de nuestros recuerdos", note: "Resuelve tres pequeñas secuencias de símbolos. Observa el patrón y elige qué figura sigue para abrir el último recuerdo.", kind: "sequence" },
 ] as const;
 
 const memoryCards = [
@@ -39,6 +39,8 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
   const [matched, setMatched] = useState<string[]>([]);
   const [memorySelected, setMemorySelected] = useState<number[]>([]);
   const [pathProgress, setPathProgress] = useState(0);
+  const [phraseSelected, setPhraseSelected] = useState<string[]>([]);
+  const [sequenceProgress, setSequenceProgress] = useState(0);
   const [choiceMessage, setChoiceMessage] = useState("");
 
   function finish() {
@@ -48,6 +50,20 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
   function answer(correct: boolean, message: string) {
     setChoiceMessage(correct ? "¡Esa era! 💗" : message);
     if (correct) finish();
+  }
+
+  function choosePhraseWord(word: string) {
+    if (done || phraseSelected.includes(word)) return;
+    const next = [...phraseSelected, word];
+    setPhraseSelected(next);
+    if (next.length === 6) {
+      if (next.join(" ") === "Mi lugar favorito siempre será contigo") {
+        finish();
+      } else {
+        setChoiceMessage("¡Casi! Las palabras no quedaron en el orden correcto. Inténtalo otra vez. 💗");
+        setPhraseSelected([]);
+      }
+    }
   }
 
   function swapPhotoTile(position: number) {
@@ -98,9 +114,19 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{info.note}</p>
 
         {index === 0 ? (
-          <div className="mx-auto mt-6">
-            <button type="button" disabled={done} onClick={finish} aria-label="Tocar el corazón" className="mx-auto flex size-28 items-center justify-center rounded-full border-2 border-pink/30 bg-pink/10 text-6xl shadow-soft transition hover:scale-110 active:scale-95 disabled:opacity-60">💗</button>
-            <p className="mt-3 text-sm font-medium text-pink">Un solo toque para abrir esta pequeña sorpresa.</p>
+          <div className="mx-auto mt-6 max-w-md">
+            <p className="mb-3 text-sm text-muted-foreground">Toca las palabras una por una para formar una frase. Si te equivocas, podrás volver a intentarlo.</p>
+            <div className="mb-4 flex min-h-14 flex-wrap items-center justify-center gap-2 rounded-2xl border border-pink/20 bg-pink/5 p-3">
+              {phraseSelected.length ? phraseSelected.map((word, i) => <span key={i} className="rounded-full bg-pink/15 px-3 py-1 text-sm font-semibold text-pink">{word}</span>) : <span className="text-sm text-muted-foreground">Tu frase aparecerá aquí…</span>}
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              {["contigo", "favorito", "Mi", "será", "siempre", "lugar"].map((word) => (
+                <button key={word} type="button" disabled={done || phraseSelected.includes(word)} onClick={() => choosePhraseWord(word)} className="rounded-full border border-pink/25 bg-pink/5 px-4 py-2.5 text-sm font-medium transition hover:bg-pink/10 disabled:opacity-40">{word}</button>
+              ))}
+            </div>
+            <p className="mt-3 text-sm font-medium text-pink">{phraseSelected.length} de 6 palabras colocadas ✨</p>
+            {choiceMessage && !done ? <p role="status" className="mt-2 text-sm text-pink">{choiceMessage}</p> : null}
+            {phraseSelected.length > 0 ? <button type="button" onClick={() => { setPhraseSelected([]); setChoiceMessage(""); }} className="mt-2 text-xs text-muted-foreground underline">Volver a empezar</button> : null}
           </div>
         ) : null}
 
@@ -155,24 +181,25 @@ function MiniGame({ index, onComplete }: { index: number; onComplete: () => void
 
         {index === 5 ? (
           <div className="mx-auto mt-6 max-w-sm">
-            <p className="mb-4 text-sm text-muted-foreground">Ayúdanos a encontrarnos: toca las estrellas en orden, del 1 al 3. Si te equivocas, puedes volver a intentarlo.</p>
-            <div className="flex items-center justify-center gap-3">
-              {[1, 2, 3].map((step) => (
-                <button key={step} type="button" disabled={done || step <= pathProgress} onClick={() => {
-                  if (step === pathProgress + 1) {
-                    const next = pathProgress + 1;
-                    setPathProgress(next);
+            {sequenceProgress === 0 ? <p className="mb-4 text-sm text-muted-foreground">Ronda 1 de 3 · ¿Qué símbolo sigue? 🌙 💗 🌙 💗 🌙 ?</p> : null}
+            {sequenceProgress === 1 ? <p className="mb-4 text-sm text-muted-foreground">Ronda 2 de 3 · Completa el patrón: 🌷 🌷 ⭐ 🌷 🌷 ?</p> : null}
+            {sequenceProgress === 2 ? <p className="mb-4 text-sm text-muted-foreground">Ronda 3 de 3 · ¿Qué figura falta? 💗 🌙 🌷 💗 🌙 ?</p> : null}
+            <div className="grid grid-cols-3 gap-2">
+              {(sequenceProgress === 0 ? ["⭐", "🌙", "🌷"] : sequenceProgress === 1 ? ["🌙", "⭐", "💗"] : ["🌷", "⭐", "🌙"]).map((symbol, i) => (
+                <button key={symbol} type="button" disabled={done} onClick={() => {
+                  const correctIndex = sequenceProgress === 0 ? 1 : sequenceProgress === 1 ? 1 : 0;
+                  if (i === correctIndex) {
+                    const next = sequenceProgress + 1;
+                    setChoiceMessage(next === 3 ? "¡Descifraste el código completo! 💗" : "¡Correcto! Vamos con la siguiente secuencia. ✨");
+                    setSequenceProgress(next);
                     if (next === 3) finish();
                   } else {
-                    setPathProgress(0);
-                    setChoiceMessage("¡Casi! Prueba siguiendo las estrellas 1, 2 y 3. ✨");
+                    setChoiceMessage("Ese símbolo no sigue el patrón. Observa la secuencia e inténtalo otra vez. 💗");
                   }
-                }} className={`flex size-16 items-center justify-center rounded-full border-2 text-2xl transition active:scale-95 ${step <= pathProgress ? "border-pink bg-pink/20" : "border-pink/30 bg-pink/5 hover:bg-pink/10"}`} aria-label={`Estrella ${step}`}>
-                  {step <= pathProgress ? "💗" : "⭐"}
-                </button>
+                }} className="flex aspect-square items-center justify-center rounded-2xl border border-pink/25 bg-pink/5 text-4xl transition hover:bg-pink/10 active:scale-95">{symbol}</button>
               ))}
             </div>
-            <p className="mt-4 text-sm font-medium text-pink">{pathProgress} de 3 estrellas conectadas ✨</p>
+            <p className="mt-4 text-sm font-medium text-pink">{sequenceProgress} de 3 secuencias resueltas ✨</p>
             {choiceMessage && !done ? <p role="status" className="mt-2 text-sm text-pink">{choiceMessage}</p> : null}
           </div>
         ) : null}
