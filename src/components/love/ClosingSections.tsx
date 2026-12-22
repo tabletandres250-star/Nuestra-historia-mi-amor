@@ -53,22 +53,65 @@ function PlanMatchGame({ onComplete }: { onComplete: () => void }) {
   </div>;
 }
 
-function HeartsGame({ onComplete }: { onComplete: () => void }) {
-  const [count, setCount] = useState(0);
-  const total = 15;
-  function tap() {
-    if (count >= total) return;
-    const next = count + 1;
-    setCount(next);
-    if (next === total) window.setTimeout(onComplete, 700);
+const mazeMap = [
+  "#######",
+  "#S#...#",
+  "#.#.#.#",
+  "#...#.#",
+  "#.#...#",
+  "##...E#",
+  "#######",
+];
+
+function MazeGame({ onComplete }: { onComplete: () => void }) {
+  const [position, setPosition] = useState({ row: 1, col: 1 });
+  const [moves, setMoves] = useState(0);
+  const [won, setWon] = useState(false);
+
+  function move(rowDelta: number, colDelta: number) {
+    if (won) return;
+    const row = position.row + rowDelta;
+    const col = position.col + colDelta;
+    if (row < 0 || row >= mazeMap.length || col < 0 || col >= mazeMap[0]!.length) return;
+    if (mazeMap[row]![col] === "#") return;
+    setPosition({ row, col });
+    setMoves(value => value + 1);
+    if (mazeMap[row]![col] === "E") {
+      setWon(true);
+      window.setTimeout(onComplete, 850);
+    }
   }
+
+  function moveTo(row: number, col: number) {
+    const distance = Math.abs(row - position.row) + Math.abs(col - position.col);
+    if (distance === 1) move(row - position.row, col - position.col);
+  }
+
   return <div className="glass shadow-soft mx-auto my-10 max-w-2xl rounded-3xl p-5 text-center sm:p-8 animate-unlock">
-    <div className="mb-3 text-3xl">💗</div><h3 className="font-display text-2xl font-semibold">Llenemos tu calma</h3>
-    <p className="mt-2 text-sm text-muted-foreground">Toca los corazones hasta llenar la barra</p>
-    <div className="mx-auto mt-6 h-4 max-w-md overflow-hidden rounded-full bg-pink/10"><div className="h-full rounded-full bg-pink transition-all duration-500 ease-out" style={{ width: `${count / total * 100}%` }} /></div>
-    <p className="mt-2 text-sm font-medium text-pink">{Math.round(count / total * 100)}% de calma · {count} de {total}</p>
-    <div className="mx-auto mt-5 grid max-w-sm grid-cols-3 gap-3 sm:grid-cols-5">{Array.from({ length: total }, (_, i) => <button key={i} type="button" disabled={i < count || count >= total} onClick={tap} aria-label={i < count ? "Corazón recogido" : "Tocar corazón"} className={`flex aspect-square items-center justify-center rounded-2xl border text-3xl transition-all duration-300 active:scale-75 ${i < count ? "scale-90 border-pink/20 bg-pink/10 opacity-45" : "border-pink/20 bg-pink/5 hover:scale-105 hover:bg-pink/10"}`} style={{ animation: "animate-unlock 450ms ease-out both", animationDelay: `${i * 65}ms` }}>{i < count ? "♡" : "💗"}</button>)}</div>
-    {count === total ? <p className="mt-4 animate-unlock font-semibold text-pink">Tu calma está llena. Respira, mi amor. 💗</p> : null}
+    <div className="mb-3 text-3xl">🐱</div>
+    <h3 className="font-display text-2xl font-semibold">Ayudemos al gatito a llegar</h3>
+    <p className="mt-2 text-sm text-muted-foreground">Lleva al gatito hasta la salida</p>
+    <p className="mt-2 text-xs text-muted-foreground">Usa las flechas para avanzar por los caminos. También puedes tocar una casilla vecina. ¡No atravieses las paredes!</p>
+    <div className="mx-auto mt-5 grid w-full max-w-[21rem] grid-cols-7 gap-1 rounded-2xl border border-pink/20 bg-pink/5 p-2" role="group" aria-label="Laberinto del gatito">
+      {mazeMap.map((line, row) => line.split("").map((cell, col) => {
+        const isCat = position.row === row && position.col === col;
+        const isExit = cell === "E";
+        const wall = cell === "#";
+        return <button key={`${row}-${col}`} type="button" disabled={wall || won} onClick={() => moveTo(row, col)} aria-label={isCat ? "Gatito" : isExit ? "Salida" : wall ? "Pared" : "Camino"} className={`flex aspect-square items-center justify-center rounded-md text-xl transition-all duration-200 sm:text-2xl ${wall ? "bg-rose-300/60" : "bg-background/80"} ${isExit ? "border-2 border-emerald-400 bg-emerald-100/70" : ""} ${isCat ? "scale-105 bg-pink/20 shadow-md ring-2 ring-pink/50" : ""}`}>
+          {isCat ? "🐱" : isExit ? "🏁" : wall ? "" : ""}
+        </button>;
+      }))}
+    </div>
+    <p className="mt-3 text-sm font-medium text-pink">Pasos dados: {moves}</p>
+    <div className="mx-auto mt-4 grid max-w-48 grid-cols-3 gap-2" aria-label="Controles para mover al gatito">
+      <span />
+      <button type="button" disabled={won} onClick={() => move(-1, 0)} aria-label="Mover arriba" className="min-h-12 rounded-xl border border-pink/25 bg-pink/10 text-xl transition active:scale-90">↑</button>
+      <span />
+      <button type="button" disabled={won} onClick={() => move(0, -1)} aria-label="Mover izquierda" className="min-h-12 rounded-xl border border-pink/25 bg-pink/10 text-xl transition active:scale-90">←</button>
+      <button type="button" disabled={won} onClick={() => move(1, 0)} aria-label="Mover abajo" className="min-h-12 rounded-xl border border-pink/25 bg-pink/10 text-xl transition active:scale-90">↓</button>
+      <button type="button" disabled={won} onClick={() => move(0, 1)} aria-label="Mover derecha" className="min-h-12 rounded-xl border border-pink/25 bg-pink/10 text-xl transition active:scale-90">→</button>
+    </div>
+    {won ? <p role="status" className="mt-4 animate-unlock font-semibold text-pink">¡El gatito encontró la salida! 🐱💗</p> : null}
   </div>;
 }
 
@@ -120,7 +163,7 @@ function HouseGame({ onComplete }: { onComplete: () => void }) {
   return <div className="glass shadow-soft mx-auto my-10 max-w-2xl rounded-3xl p-5 text-center sm:p-8 animate-unlock">
     <div className="mb-3 text-3xl">🏡</div>
     <h3 className="font-display text-2xl font-semibold">Construyamos nuestro rinconcito</h3>
-    <p className="mt-2 text-sm text-muted-foreground">Arrastra cada pieza hasta su silueta. En el celular, toca una pieza y luego el espacio donde encaja.</p>
+    <p className="mt-2 text-sm text-muted-foreground">Arma la casita con las piezas. Arrastra cada una hasta su silueta o, en el celular, toca la pieza y luego su espacio.</p>
     <div className="mx-auto mt-6 max-w-sm rounded-3xl border-2 border-pink/25 bg-sky-100/20 p-4">
       <div className="mx-auto flex h-16 items-end justify-center">
         <div onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); place("roof", event.dataTransfer.getData("text/plain")); }} onClick={() => place("roof", selected)} className={`${slotBase} h-16 w-48 max-w-full rounded-t-[5rem] ${isPlaced("roof") ? "border-solid border-pink/50 bg-pink/15" : "hover:bg-pink/10"}`}>
@@ -168,7 +211,7 @@ export function ClosingSections() {
         </div>
       </section> : null}
 
-      {plansUnlocked && !calmUnlocked ? <HeartsGame onComplete={() => setCalmUnlocked(true)} /> : null}
+      {plansUnlocked && !calmUnlocked ? <MazeGame onComplete={() => setCalmUnlocked(true)} /> : null}
       {calmUnlocked ? <section id="mensaje-calma" aria-labelledby="mensaje-calma-title" className="scroll-mt-8 px-5 py-16 sm:py-24 animate-unlock">
         <div className="mx-auto max-w-3xl"><div className="mb-7 text-center"><p className="font-script text-2xl text-pink">Cuando lo necesites</p><h2 id="mensaje-calma-title" className="mt-1 font-display text-3xl font-semibold sm:text-4xl">Un mensaje para cuando tengas miedo o dudes</h2></div>
           <div className="glass shadow-soft rounded-3xl p-6 text-center sm:p-9"><div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-pink/10 text-pink"><Heart className="size-7 fill-pink/20" /></div>
