@@ -94,9 +94,10 @@ function MazeGame({ onComplete }: { onComplete: () => void }) {
   const [position, setPosition] = useState({ row: 1, col: 1 });
   const [moves, setMoves] = useState(0);
   const [won, setWon] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
   const maze = mazeStages[stage]!.map;
   function move(rowDelta: number, colDelta: number) {
-    if (won) return;
+    if (won || transitioning) return;
     const row = position.row + rowDelta, col = position.col + colDelta;
     if (row < 0 || row >= maze.length || col < 0 || col >= maze.length) return;
     if (maze[row]![col] === "#") return;
@@ -107,9 +108,11 @@ function MazeGame({ onComplete }: { onComplete: () => void }) {
         setWon(true);
         window.setTimeout(onComplete, 900);
       } else {
+        setTransitioning(true);
         window.setTimeout(() => {
           setStage(value => value + 1);
           setPosition({ row: 1, col: 1 });
+          setTransitioning(false);
         }, 550);
       }
     }
@@ -158,10 +161,11 @@ const houseSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
 const houseArt = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(houseSvg);
 const houseParts = Array.from({ length: 9 }, (_, index) => ({ id: index, row: Math.floor(index / 3), col: index % 3 }));
 
-function PuzzlePiece({ row, col, className = "" }: { row: number; col: number; className?: string }) {
-  return <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
-    <defs><clipPath id={`piece-${row}-${col}`}><path d="M10 10 H36 C34 1 42 -2 50 2 C59 5 63 12 64 10 H90 V36 C99 34 102 42 98 50 C95 59 88 63 90 64 V90 H64 C66 99 58 102 50 98 C41 95 37 88 36 90 H10 V64 C1 66 -2 58 2 50 C5 41 12 37 10 36 Z" /></clipPath></defs>
-    <image href={houseArt} x={-col * 100} y={-row * 100} width="300" height="300" preserveAspectRatio="none" clipPath={`url(#piece-${row}-${col})`} />
+function PuzzlePiece({ row, col, className = "", instanceId }: { row: number; col: number; className?: string; instanceId: string }) {
+  const clipId = `piece-${instanceId}`;
+  return <svg viewBox="-5 -5 110 110" className={className} aria-hidden="true">
+    <defs><clipPath id={clipId}><path d="M10 10 H36 C34 1 42 -2 50 2 C59 5 63 12 64 10 H90 V36 C99 34 102 42 98 50 C95 59 88 63 90 64 V90 H64 C66 99 58 102 50 98 C41 95 37 88 36 90 H10 V64 C1 66 -2 58 2 50 C5 41 12 37 10 36 Z" /></clipPath></defs>
+    <image href={houseArt} x={-col * 100} y={-row * 100} width="300" height="300" preserveAspectRatio="none" clipPath={`url(#${clipId})`} />
     <path d="M10 10 H36 C34 1 42 -2 50 2 C59 5 63 12 64 10 H90 V36 C99 34 102 42 98 50 C95 59 88 63 90 64 V90 H64 C66 99 58 102 50 98 C41 95 37 88 36 90 H10 V64 C1 66 -2 58 2 50 C5 41 12 37 10 36 Z" fill="none" stroke="#a85b71" strokeWidth="2.2" />
   </svg>;
 }
@@ -196,14 +200,14 @@ function HouseGame({ onComplete }: { onComplete: () => void }) {
     <p className="mt-2 text-sm text-muted-foreground">Arma la casita con las piezas del rompecabezas</p>
     <p className="mt-2 text-xs text-muted-foreground">Toca una pieza y luego su lugar en la casita. También puedes arrastrarla. ¡Son 9 piezas con forma de puzzle!</p>
     <div className="mx-auto mt-5 grid w-full max-w-[19rem] grid-cols-3 gap-1 rounded-2xl border-2 border-pink/30 bg-sky-100/20 p-2">
-      {houseParts.map(part => <button key={part.id} type="button" disabled={isPlaced(part.id) || busy} onClick={() => place(part.id)} aria-label={`Lugar de la pieza ${part.id + 1}`} className={`aspect-square min-w-0 overflow-visible rounded-md transition-all duration-300 ${isPlaced(part.id) ? "bg-transparent" : "border border-dashed border-pink/30 bg-background/35 hover:bg-pink/10"}`}>
-        {isPlaced(part.id) ? <PuzzlePiece row={part.row} col={part.col} className="h-full w-full animate-unlock" /> : <span className="text-xs text-muted-foreground/60">?</span>}
+      {houseParts.map(part => <button key={part.id} type="button" disabled={isPlaced(part.id) || busy} onClick={() => place(part.id)} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); const dragged = Number(event.dataTransfer.getData("text/plain")); if (Number.isInteger(dragged)) place(part.id, dragged); }} aria-label={`Lugar de la pieza ${part.id + 1}`} className={`aspect-square min-w-0 overflow-visible rounded-md transition-all duration-300 ${isPlaced(part.id) ? "bg-transparent" : "border border-dashed border-pink/30 bg-background/35 hover:bg-pink/10"}`}>
+        {isPlaced(part.id) ? <PuzzlePiece row={part.row} col={part.col} instanceId={`board-${part.id}`} className="h-full w-full animate-unlock" /> : <span className="text-xs text-muted-foreground/60">?</span>}
       </button>)}
     </div>
     <p className="mt-5 text-sm font-medium text-pink">Piezas del rompecabezas</p>
     <div className="mx-auto mt-3 grid max-w-sm grid-cols-3 gap-2">
       {[...houseParts].sort((a, b) => ((a.id * 7 + 4) % 9) - ((b.id * 7 + 4) % 9)).map(part => <button key={part.id} type="button" draggable={!isPlaced(part.id) && !busy} disabled={isPlaced(part.id) || busy} onDragStart={event => { event.dataTransfer.setData("text/plain", String(part.id)); setSelected(part.id); }} onDragEnd={() => setSelected(null)} onClick={() => setSelected(current => current === part.id ? null : part.id)} aria-pressed={selected === part.id} className={`aspect-square min-w-0 rounded-xl p-1 transition-all duration-300 active:scale-95 ${selected === part.id ? "bg-pink/20 ring-2 ring-pink" : "bg-pink/5 hover:bg-pink/10"} ${isPlaced(part.id) ? "opacity-20" : ""}`}>
-        <PuzzlePiece row={part.row} col={part.col} className="h-full w-full drop-shadow-sm" />
+        <PuzzlePiece row={part.row} col={part.col} instanceId={`tray-${part.id}`} className="h-full w-full drop-shadow-sm" />
       </button>)}
     </div>
     <p className="mt-4 text-sm font-medium text-pink">{placed.length} de 9 piezas encajadas</p>
