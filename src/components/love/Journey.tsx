@@ -11,6 +11,7 @@ import { DistanceSection } from "./DistanceSection";
 import { Finale } from "./Finale";
 import { WishesSection } from "./WishesSection";
 import { SectionNav } from "./SectionNav";
+import { ClosingSections } from "./ClosingSections";
 
 const GAME_INFO = [
   { title: "Arma nuestra frase", note: "Ordena las seis palabras para descubrir la frase escondida. Elige cada palabra en el orden correcto.", kind: "phrase" },
@@ -244,6 +245,7 @@ export function Journey() {
       {stage >= 8 ? <div className="animate-unlock"><Finale /></div> : null}
       
       {stage >= 8 ? <div className="animate-unlock"><WishesSection /></div> : null}
+      {stage >= 8 ? <div className="animate-unlock"><ClosingSections /></div> : null}
       
       <SectionNav unlocked={unlocked} />
     </>
