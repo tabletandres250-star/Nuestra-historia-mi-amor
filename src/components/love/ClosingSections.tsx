@@ -161,12 +161,27 @@ const houseSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
 const houseArt = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(houseSvg);
 const houseParts = Array.from({ length: 9 }, (_, index) => ({ id: index, row: Math.floor(index / 3), col: index % 3 }));
 
+function puzzlePiecePath(row: number, col: number) {
+  const horizontal = (r: number, c: number) => (r + c) % 2 === 0 ? 1 : -1;
+  const vertical = (r: number, c: number) => (r + c) % 2 === 0 ? -1 : 1;
+  const top = row === 0 ? 0 : -horizontal(row - 1, col);
+  const right = col === 2 ? 0 : vertical(row, col);
+  const bottom = row === 2 ? 0 : horizontal(row, col);
+  const left = col === 0 ? 0 : -vertical(row, col - 1);
+  const topEdge = top === 0 ? "L90 10" : `L36 10 C36 ${10 - top * 12} 64 ${10 - top * 12} 64 10 L90 10`;
+  const rightEdge = right === 0 ? "L90 90" : `L90 36 C${90 + right * 12} 36 ${90 + right * 12} 64 90 64 L90 90`;
+  const bottomEdge = bottom === 0 ? "L10 90" : `L64 90 C64 ${90 + bottom * 12} 36 ${90 + bottom * 12} 36 90 L10 90`;
+  const leftEdge = left === 0 ? "L10 10 Z" : `L10 64 C${10 - left * 12} 64 ${10 - left * 12} 36 10 36 L10 10 Z`;
+  return `M10 10 ${topEdge} ${rightEdge} ${bottomEdge} ${leftEdge}`;
+}
+
 function PuzzlePiece({ row, col, className = "", instanceId }: { row: number; col: number; className?: string; instanceId: string }) {
   const clipId = `piece-${instanceId}`;
-  return <svg viewBox="-5 -5 110 110" className={className} aria-hidden="true">
-    <defs><clipPath id={clipId}><path d="M10 10 H36 C34 1 42 -2 50 2 C59 5 63 12 64 10 H90 V36 C99 34 102 42 98 50 C95 59 88 63 90 64 V90 H64 C66 99 58 102 50 98 C41 95 37 88 36 90 H10 V64 C1 66 -2 58 2 50 C5 41 12 37 10 36 Z" /></clipPath></defs>
+  const path = puzzlePiecePath(row, col);
+  return <svg viewBox="-6 -6 112 112" className={className} aria-hidden="true">
+    <defs><clipPath id={clipId}><path d={path} /></clipPath></defs>
     <image href={houseArt} x={-col * 100} y={-row * 100} width="300" height="300" preserveAspectRatio="none" clipPath={`url(#${clipId})`} />
-    <path d="M10 10 H36 C34 1 42 -2 50 2 C59 5 63 12 64 10 H90 V36 C99 34 102 42 98 50 C95 59 88 63 90 64 V90 H64 C66 99 58 102 50 98 C41 95 37 88 36 90 H10 V64 C1 66 -2 58 2 50 C5 41 12 37 10 36 Z" fill="none" stroke="#a85b71" strokeWidth="2.2" />
+    <path d={path} fill="none" stroke="#a85b71" strokeWidth="2.2" />
   </svg>;
 }
 
