@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart, Sparkles, Flower2, ChevronDown, CheckCircle2 } from "lucide-react";
+import { Heart, Sparkles, Flower2, ChevronDown } from "lucide-react";
 
 const plans = "No te prometo cosas imposibles ni te pongo fechas que no puedo cumplir. Pero sí te digo lo que quiero de verdad: quiero ir a verte en persona, quiero darte ese abrazo que llevamos tanto tiempo esperando, quiero sentarnos a hablar sin una pantalla en medio, quiero verte sonreír de cerca y no solo imaginarlo. Quiero compartir contigo un día entero, sin apuro, sin reloj, solo nosotros dos. No sé cuándo, pero sí sé que lo quiero contigo.";
 
@@ -53,52 +53,91 @@ function PlanMatchGame({ onComplete }: { onComplete: () => void }) {
   </div>;
 }
 
-const mazeMap = [
-  "#######",
-  "#S#...#",
-  "#.#.#.#",
-  "#...#.#",
-  "#.#...#",
-  "##...E#",
-  "#######",
+// Tres laberintos crecientes: cada uno tiene desvíos y callejones sin salida.
+function makeMaze(size: number, seed: number) {
+  const grid = Array.from({ length: size }, () => Array(size).fill("#"));
+  let state = seed;
+  const random = (max: number) => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state % max;
+  };
+  const stack: Array<[number, number]> = [[1, 1]];
+  grid[1]![1] = ".";
+  const visited = new Set(["1,1"]);
+  while (stack.length) {
+    const [r, c] = stack[stack.length - 1]!;
+    const choices: Array<[number, number]> = [];
+    for (const [dr, dc] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) {
+      const nr = r + dr, nc = c + dc;
+      if (nr > 0 && nr < size - 1 && nc > 0 && nc < size - 1 && !visited.has(`${nr},${nc}`)) choices.push([nr, nc]);
+    }
+    if (!choices.length) { stack.pop(); continue; }
+    const [nr, nc] = choices[random(choices.length)]!;
+    grid[(r + nr) / 2]![(c + nc) / 2] = ".";
+    grid[nr]![nc] = ".";
+    visited.add(`${nr},${nc}`);
+    stack.push([nr, nc]);
+  }
+  grid[1]![1] = "S";
+  grid[size - 2]![size - 2] = "E";
+  return grid.map(row => row.join(""));
+}
+
+const mazeStages = [
+  { name: "Nivel 1 · Un primer paseo", map: makeMaze(11, 27) },
+  { name: "Nivel 2 · Muchos desvíos", map: makeMaze(13, 81) },
+  { name: "Nivel 3 · El camino más largo", map: makeMaze(15, 143) },
 ];
 
 function MazeGame({ onComplete }: { onComplete: () => void }) {
+  const [stage, setStage] = useState(0);
   const [position, setPosition] = useState({ row: 1, col: 1 });
   const [moves, setMoves] = useState(0);
   const [won, setWon] = useState(false);
-
+  const maze = mazeStages[stage]!.map;
   function move(rowDelta: number, colDelta: number) {
     if (won) return;
-    const row = position.row + rowDelta;
-    const col = position.col + colDelta;
-    if (row < 0 || row >= mazeMap.length || col < 0 || col >= mazeMap[0]!.length) return;
-    if (mazeMap[row]![col] === "#") return;
+    const row = position.row + rowDelta, col = position.col + colDelta;
+    if (row < 0 || row >= maze.length || col < 0 || col >= maze.length) return;
+    if (maze[row]![col] === "#") return;
     setPosition({ row, col });
     setMoves(value => value + 1);
-    if (mazeMap[row]![col] === "E") {
-      setWon(true);
-      window.setTimeout(onComplete, 850);
+    if (maze[row]![col] === "E") {
+      if (stage === mazeStages.length - 1) {
+        setWon(true);
+        window.setTimeout(onComplete, 900);
+      } else {
+        window.setTimeout(() => {
+          setStage(value => value + 1);
+          setPosition({ row: 1, col: 1 });
+        }, 550);
+      }
     }
   }
-
   function moveTo(row: number, col: number) {
     const distance = Math.abs(row - position.row) + Math.abs(col - position.col);
     if (distance === 1) move(row - position.row, col - position.col);
   }
-
+  function handleKey(event: React.KeyboardEvent<HTMLDivElement>) {
+    const keys: Record<string, [number, number]> = {
+      ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1],
+    };
+    const delta = keys[event.key];
+    if (delta) { event.preventDefault(); move(delta[0], delta[1]); }
+  }
   return <div className="glass shadow-soft mx-auto my-10 max-w-2xl rounded-3xl p-5 text-center sm:p-8 animate-unlock">
     <div className="mb-3 text-3xl">🐱</div>
     <h3 className="font-display text-2xl font-semibold">Ayudemos al gatito a llegar</h3>
     <p className="mt-2 text-sm text-muted-foreground">Lleva al gatito hasta la salida</p>
-    <p className="mt-2 text-xs text-muted-foreground">Usa las flechas para avanzar por los caminos. También puedes tocar una casilla vecina. ¡No atravieses las paredes!</p>
-    <div className="mx-auto mt-5 grid w-full max-w-[21rem] grid-cols-7 gap-1 rounded-2xl border border-pink/20 bg-pink/5 p-2" role="group" aria-label="Laberinto del gatito">
-      {mazeMap.map((line, row) => line.split("").map((cell, col) => {
+    <p className="mt-2 text-xs text-muted-foreground">Hay tres niveles cada vez más largos, con desvíos y callejones sin salida. Avanza casilla por casilla sin atravesar las paredes.</p>
+    <div className="mt-4 flex items-center justify-center gap-2 text-xs font-semibold text-pink">{mazeStages.map((item, i) => <span key={item.name} className={`rounded-full px-3 py-1.5 ${i <= stage ? "bg-pink/20 text-pink" : "bg-muted/40 text-muted-foreground"}`}>{i + 1}</span>)}</div>
+    <p className="mt-3 text-sm font-semibold text-foreground">{mazeStages[stage]!.name}</p>
+    <div className="mx-auto mt-3 grid w-full max-w-[22rem] gap-[2px] rounded-2xl border border-pink/20 bg-pink/10 p-2" style={{ gridTemplateColumns: `repeat(${maze.length}, minmax(0, 1fr))` }} role="group" aria-label={`Laberinto del gatito, ${mazeStages[stage]!.name}`} tabIndex={0} onKeyDown={handleKey}>
+      {maze.map((line, row) => line.split("").map((cell, col) => {
         const isCat = position.row === row && position.col === col;
-        const isExit = cell === "E";
-        const wall = cell === "#";
-        return <button key={`${row}-${col}`} type="button" disabled={wall || won} onClick={() => moveTo(row, col)} aria-label={isCat ? "Gatito" : isExit ? "Salida" : wall ? "Pared" : "Camino"} className={`flex aspect-square items-center justify-center rounded-md text-xl transition-all duration-200 sm:text-2xl ${wall ? "bg-rose-300/60" : "bg-background/80"} ${isExit ? "border-2 border-emerald-400 bg-emerald-100/70" : ""} ${isCat ? "scale-105 bg-pink/20 shadow-md ring-2 ring-pink/50" : ""}`}>
-          {isCat ? "🐱" : isExit ? "🏁" : wall ? "" : ""}
+        const isExit = cell === "E", wall = cell === "#";
+        return <button key={`${stage}-${row}-${col}`} type="button" disabled={wall || won} onClick={() => moveTo(row, col)} aria-label={isCat ? "Gatito" : isExit ? "Salida" : wall ? "Pared" : "Camino"} className={`flex aspect-square items-center justify-center rounded-[3px] text-[clamp(9px,2.6vw,19px)] transition-all duration-200 ${wall ? "bg-rose-300/70" : "bg-background/90"} ${isExit ? "border border-emerald-400 bg-emerald-100/80" : ""} ${isCat ? "z-10 scale-110 bg-pink/25 shadow-md ring-2 ring-pink/60" : ""}`}>
+          {isCat ? "🐱" : isExit ? "🏁" : ""}
         </button>;
       }))}
     </div>
@@ -111,29 +150,31 @@ function MazeGame({ onComplete }: { onComplete: () => void }) {
       <button type="button" disabled={won} onClick={() => move(1, 0)} aria-label="Mover abajo" className="min-h-12 rounded-xl border border-pink/25 bg-pink/10 text-xl transition active:scale-90">↓</button>
       <button type="button" disabled={won} onClick={() => move(0, 1)} aria-label="Mover derecha" className="min-h-12 rounded-xl border border-pink/25 bg-pink/10 text-xl transition active:scale-90">→</button>
     </div>
-    {won ? <p role="status" className="mt-4 animate-unlock font-semibold text-pink">¡El gatito encontró la salida! 🐱💗</p> : null}
+    {won ? <p role="status" className="mt-4 animate-unlock font-semibold text-pink">¡El gatito encontró la salida de los tres niveles! 🐱💗</p> : null}
   </div>;
 }
 
-const houseParts = [
-  { id: "roof", label: "Techo", emoji: "🔺" },
-  { id: "wall", label: "Pared", emoji: "🧱" },
-  { id: "door", label: "Puerta", emoji: "🚪" },
-  { id: "window", label: "Ventana", emoji: "🪟" },
-];
+const houseSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d9f3ff"/><stop offset="1" stop-color="#fff5dc"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fff0b8"/><stop offset="1" stop-color="#f4c96d"/></linearGradient></defs><rect width="300" height="300" fill="url(#sky)"/><circle cx="247" cy="48" r="23" fill="#ffe18a"/><path d="M0 250 Q70 224 145 250 T300 245 V300 H0" fill="#9acb89"/><rect x="72" y="128" width="156" height="132" rx="7" fill="url(#wall)" stroke="#b87554" stroke-width="5"/><path d="M48 137 L150 48 L252 137 Z" fill="#df6b6b" stroke="#9c4853" stroke-width="7" stroke-linejoin="round"/><path d="M206 90 V42 H232 V113" fill="#d98a79" stroke="#9c4853" stroke-width="5"/><rect x="94" y="157" width="42" height="42" rx="4" fill="#9bd8ed" stroke="#fff8df" stroke-width="7"/><path d="M115 157 V199 M94 178 H136" stroke="#fff8df" stroke-width="4"/><rect x="166" y="181" width="39" height="79" rx="18" fill="#9b6650" stroke="#f7e4bd" stroke-width="5"/><circle cx="194" cy="221" r="3" fill="#ffe6a3"/><path d="M150 48 L150 137 M48 137 H252" stroke="#f6b0a5" stroke-width="3" opacity=".5"/><circle cx="48" cy="231" r="14" fill="#f28aa7"/><circle cx="260" cy="229" r="16" fill="#f28aa7"/><path d="M48 246 V260 M260 244 V260" stroke="#568e60" stroke-width="5"/><text x="150" y="287" text-anchor="middle" font-size="15" fill="#7b4c55" font-family="Georgia">nuestro hogar ♡</text></svg>`;
+const houseArt = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(houseSvg);
+const houseParts = Array.from({ length: 9 }, (_, index) => ({ id: index, row: Math.floor(index / 3), col: index % 3 }));
+
+function PuzzlePiece({ row, col, className = "" }: { row: number; col: number; className?: string }) {
+  return <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
+    <defs><clipPath id={`piece-${row}-${col}`}><path d="M10 10 H36 C34 1 42 -2 50 2 C59 5 63 12 64 10 H90 V36 C99 34 102 42 98 50 C95 59 88 63 90 64 V90 H64 C66 99 58 102 50 98 C41 95 37 88 36 90 H10 V64 C1 66 -2 58 2 50 C5 41 12 37 10 36 Z" /></clipPath></defs>
+    <image href={houseArt} x={-col * 100} y={-row * 100} width="300" height="300" preserveAspectRatio="none" clipPath={`url(#piece-${row}-${col})`} />
+    <path d="M10 10 H36 C34 1 42 -2 50 2 C59 5 63 12 64 10 H90 V36 C99 34 102 42 98 50 C95 59 88 63 90 64 V90 H64 C66 99 58 102 50 98 C41 95 37 88 36 90 H10 V64 C1 66 -2 58 2 50 C5 41 12 37 10 36 Z" fill="none" stroke="#a85b71" strokeWidth="2.2" />
+  </svg>;
+}
 
 function HouseGame({ onComplete }: { onComplete: () => void }) {
-  const [placed, setPlaced] = useState<string[]>([]);
-  const [dragging, setDragging] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [placed, setPlaced] = useState<number[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
   const [wrong, setWrong] = useState(false);
   const [busy, setBusy] = useState(false);
-
-  function place(slot: string, part = dragging ?? selected) {
-    if (!part || busy || placed.includes(slot)) return;
+  function place(slot: number, part = selected) {
+    if (part === null || busy || placed.includes(slot)) return;
     if (part !== slot) {
       setWrong(true);
-      setDragging(null);
       setSelected(null);
       window.setTimeout(() => setWrong(false), 850);
       return;
@@ -143,55 +184,32 @@ function HouseGame({ onComplete }: { onComplete: () => void }) {
     window.setTimeout(() => {
       const next = [...placed, slot];
       setPlaced(next);
-      setDragging(null);
       setSelected(null);
       setBusy(false);
-      if (next.length === houseParts.length) window.setTimeout(onComplete, 850);
-    }, 520);
+      if (next.length === houseParts.length) window.setTimeout(onComplete, 900);
+    }, 360);
   }
-
-  function pieceStyle(id: string) {
-    const common = "flex items-center justify-center border-2 border-pink/40 bg-pink/10 text-pink shadow-sm transition-all duration-300";
-    if (id === "roof") return common + " h-14 w-36 [clip-path:polygon(50%_0,100%_100%,0_100%)] pt-4 text-2xl";
-    if (id === "wall") return common + " h-20 w-24 rounded-md text-2xl";
-    if (id === "door") return common + " h-16 w-12 rounded-t-xl text-2xl";
-    return common + " h-12 w-14 rounded-md text-2xl";
-  }
-
-  const isPlaced = (id: string) => placed.includes(id);
-  const slotBase = "flex items-center justify-center border-2 border-dashed border-pink/35 bg-background/60 transition-all duration-300";
+  const isPlaced = (id: number) => placed.includes(id);
   return <div className="glass shadow-soft mx-auto my-10 max-w-2xl rounded-3xl p-5 text-center sm:p-8 animate-unlock">
     <div className="mb-3 text-3xl">🏡</div>
     <h3 className="font-display text-2xl font-semibold">Construyamos nuestro rinconcito</h3>
-    <p className="mt-2 text-sm text-muted-foreground">Arma la casita con las piezas. Arrastra cada una hasta su silueta o, en el celular, toca la pieza y luego su espacio.</p>
-    <div className="mx-auto mt-6 max-w-sm rounded-3xl border-2 border-pink/25 bg-sky-100/20 p-4">
-      <div className="mx-auto flex h-16 items-end justify-center">
-        <div onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); place("roof", event.dataTransfer.getData("text/plain")); }} onClick={() => place("roof", selected)} className={`${slotBase} h-16 w-48 max-w-full rounded-t-[5rem] ${isPlaced("roof") ? "border-solid border-pink/50 bg-pink/15" : "hover:bg-pink/10"}`}>
-          {isPlaced("roof") ? <span className="text-4xl">🔺</span> : <span className="text-xs text-muted-foreground">Silueta del techo</span>}
-        </div>
-      </div>
-      <div className="mx-auto mt-1 grid h-40 w-56 max-w-full grid-cols-[1fr_1fr_1fr] grid-rows-2 gap-2 rounded-b-lg border-2 border-pink/20 bg-amber-100/20 p-2">
-        <div onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); place("wall", event.dataTransfer.getData("text/plain")); }} onClick={() => place("wall", selected)} className={`${slotBase} col-span-3 row-span-1 rounded-md ${isPlaced("wall") ? "border-solid bg-pink/10" : ""}`}>
-          {isPlaced("wall") ? <span className="text-3xl">🧱</span> : <span className="text-xs text-muted-foreground">Pared</span>}
-        </div>
-        <div onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); place("window", event.dataTransfer.getData("text/plain")); }} onClick={() => place("window", selected)} className={`${slotBase} rounded-md ${isPlaced("window") ? "border-solid bg-sky-200/30" : ""}`}>
-          {isPlaced("window") ? <span className="text-2xl">🪟</span> : <span className="text-[10px] text-muted-foreground">Ventana</span>}
-        </div>
-        <div onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); place("door", event.dataTransfer.getData("text/plain")); }} onClick={() => place("door", selected)} className={`${slotBase} col-span-2 rounded-t-xl ${isPlaced("door") ? "border-solid bg-amber-200/30" : ""}`}>
-          {isPlaced("door") ? <span className="text-2xl">🚪</span> : <span className="text-xs text-muted-foreground">Puerta</span>}
-        </div>
-      </div>
-    </div>
-    <p className="mt-5 text-sm font-medium text-pink">Piezas para colocar</p>
-    <div className="mx-auto mt-3 flex max-w-md flex-wrap items-end justify-center gap-3">
-      {houseParts.map(part => <button key={part.id} type="button" draggable={!isPlaced(part.id) && !busy} disabled={isPlaced(part.id) || busy} onDragStart={event => { event.dataTransfer.setData("text/plain", part.id); event.dataTransfer.effectAllowed = "move"; setDragging(part.id); }} onDragEnd={() => setDragging(null)} onClick={() => setSelected(current => current === part.id ? null : part.id)} aria-pressed={selected === part.id} className={`flex min-h-24 min-w-24 flex-col items-center justify-center gap-1 rounded-2xl border p-2 transition-all duration-300 active:scale-95 ${selected === part.id || dragging === part.id ? "border-pink bg-pink/20 ring-2 ring-pink/30" : "border-pink/25 bg-pink/5 hover:bg-pink/10"} ${isPlaced(part.id) ? "opacity-30" : ""}`}>
-        <span className={pieceStyle(part.id)}>{part.emoji}</span><span className="text-xs font-medium">{part.label}</span>
+    <p className="mt-2 text-sm text-muted-foreground">Arma la casita con las piezas del rompecabezas</p>
+    <p className="mt-2 text-xs text-muted-foreground">Toca una pieza y luego su lugar en la casita. También puedes arrastrarla. ¡Son 9 piezas con forma de puzzle!</p>
+    <div className="mx-auto mt-5 grid w-full max-w-[19rem] grid-cols-3 gap-1 rounded-2xl border-2 border-pink/30 bg-sky-100/20 p-2">
+      {houseParts.map(part => <button key={part.id} type="button" disabled={isPlaced(part.id) || busy} onClick={() => place(part.id)} aria-label={`Lugar de la pieza ${part.id + 1}`} className={`aspect-square min-w-0 overflow-visible rounded-md transition-all duration-300 ${isPlaced(part.id) ? "bg-transparent" : "border border-dashed border-pink/30 bg-background/35 hover:bg-pink/10"}`}>
+        {isPlaced(part.id) ? <PuzzlePiece row={part.row} col={part.col} className="h-full w-full animate-unlock" /> : <span className="text-xs text-muted-foreground/60">?</span>}
       </button>)}
     </div>
-    <p className="mt-4 text-sm font-medium text-pink">{placed.length} de 4 piezas encajadas</p>
-    {selected ? <p className="mt-1 text-xs text-muted-foreground">Seleccionaste: {houseParts.find(part => part.id === selected)?.label}. Ahora toca su silueta.</p> : null}
-    {wrong ? <p role="status" className="mt-2 text-sm text-pink">Esa pieza tiene otra forma. ¡Busca su silueta correcta! 💗</p> : null}
-    {placed.length === 4 ? <p className="mt-3 animate-unlock font-semibold text-pink">¡Nuestra casita está armada! 🏡💗</p> : null}
+    <p className="mt-5 text-sm font-medium text-pink">Piezas del rompecabezas</p>
+    <div className="mx-auto mt-3 grid max-w-sm grid-cols-3 gap-2">
+      {[...houseParts].sort((a, b) => ((a.id * 7 + 4) % 9) - ((b.id * 7 + 4) % 9)).map(part => <button key={part.id} type="button" draggable={!isPlaced(part.id) && !busy} disabled={isPlaced(part.id) || busy} onDragStart={event => { event.dataTransfer.setData("text/plain", String(part.id)); setSelected(part.id); }} onDragEnd={() => setSelected(null)} onClick={() => setSelected(current => current === part.id ? null : part.id)} aria-pressed={selected === part.id} className={`aspect-square min-w-0 rounded-xl p-1 transition-all duration-300 active:scale-95 ${selected === part.id ? "bg-pink/20 ring-2 ring-pink" : "bg-pink/5 hover:bg-pink/10"} ${isPlaced(part.id) ? "opacity-20" : ""}`}>
+        <PuzzlePiece row={part.row} col={part.col} className="h-full w-full drop-shadow-sm" />
+      </button>)}
+    </div>
+    <p className="mt-4 text-sm font-medium text-pink">{placed.length} de 9 piezas encajadas</p>
+    {selected !== null ? <p className="mt-1 text-xs text-muted-foreground">Pieza seleccionada: {selected + 1}. Ahora toca el lugar que le corresponde.</p> : null}
+    {wrong ? <p role="status" className="mt-2 text-sm text-pink">Esa pieza pertenece a otro lugar. ¡Prueba otra vez! 💗</p> : null}
+    {placed.length === 9 ? <p className="mt-3 animate-unlock font-semibold text-pink">¡Nuestra casita está completa! 🏡💗</p> : null}
   </div>;
 }
 
