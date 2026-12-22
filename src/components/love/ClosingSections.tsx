@@ -81,43 +81,74 @@ const houseParts = [
 
 function HouseGame({ onComplete }: { onComplete: () => void }) {
   const [placed, setPlaced] = useState<string[]>([]);
+  const [dragging, setDragging] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [wrong, setWrong] = useState(false);
   const [busy, setBusy] = useState(false);
-  function place(slot: string) {
-    if (!selected || busy || placed.includes(slot)) return;
-    if (selected !== slot) {
+
+  function place(slot: string, part = dragging ?? selected) {
+    if (!part || busy || placed.includes(slot)) return;
+    if (part !== slot) {
       setWrong(true);
+      setDragging(null);
       setSelected(null);
       window.setTimeout(() => setWrong(false), 850);
       return;
     }
     setBusy(true);
+    setWrong(false);
     window.setTimeout(() => {
       const next = [...placed, slot];
       setPlaced(next);
+      setDragging(null);
       setSelected(null);
       setBusy(false);
-      if (next.length === houseParts.length) window.setTimeout(onComplete, 700);
-    }, 500);
+      if (next.length === houseParts.length) window.setTimeout(onComplete, 850);
+    }, 520);
   }
-  const placedPart = (id: string) => houseParts.find(part => part.id === id)!;
+
+  function pieceStyle(id: string) {
+    const common = "flex items-center justify-center border-2 border-pink/40 bg-pink/10 text-pink shadow-sm transition-all duration-300";
+    if (id === "roof") return common + " h-14 w-36 [clip-path:polygon(50%_0,100%_100%,0_100%)] pt-4 text-2xl";
+    if (id === "wall") return common + " h-20 w-24 rounded-md text-2xl";
+    if (id === "door") return common + " h-16 w-12 rounded-t-xl text-2xl";
+    return common + " h-12 w-14 rounded-md text-2xl";
+  }
+
+  const isPlaced = (id: string) => placed.includes(id);
+  const slotBase = "flex items-center justify-center border-2 border-dashed border-pink/35 bg-background/60 transition-all duration-300";
   return <div className="glass shadow-soft mx-auto my-10 max-w-2xl rounded-3xl p-5 text-center sm:p-8 animate-unlock">
-    <div className="mb-3 text-3xl">🏡</div><h3 className="font-display text-2xl font-semibold">Construyamos nuestro rinconcito</h3>
-    <p className="mt-2 text-sm text-muted-foreground">Arrastra o toca las piezas para armar la casita</p>
-    <p className="mt-3 text-xs text-muted-foreground">Elige una pieza y después toca el espacio que tenga su misma forma.</p>
-    <div className="mx-auto mt-5 max-w-sm rounded-3xl border-2 border-dashed border-pink/30 bg-pink/5 p-3">
-      <button type="button" disabled={!selected || busy || placed.includes("roof")} onClick={() => place("roof")} className={`mx-auto flex h-16 w-44 max-w-full items-center justify-center rounded-t-[4rem] border-2 transition-all duration-300 ${placed.includes("roof") ? "border-pink/40 bg-pink/20 text-4xl" : selected === "roof" ? "border-pink bg-pink/15" : "border-dashed border-pink/25 bg-background/50"}`}>{placed.includes("roof") ? placedPart("roof").emoji : "△ Techo"}</button>
-      <div className="mx-auto mt-1 grid min-h-36 max-w-[13rem] grid-cols-2 grid-rows-2 gap-2 rounded-b-xl border-2 border-pink/20 bg-background/50 p-2">
-        <button type="button" disabled={!selected || busy || placed.includes("wall")} onClick={() => place("wall")} className={`row-span-2 flex items-center justify-center rounded-lg border-2 transition-all duration-300 ${placed.includes("wall") ? "border-pink/40 bg-pink/20 text-4xl" : selected === "wall" ? "border-pink bg-pink/15" : "border-dashed border-pink/25"}`}>{placed.includes("wall") ? "🧱" : "Pared"}</button>
-        <button type="button" disabled={!selected || busy || placed.includes("window")} onClick={() => place("window")} className={`flex items-center justify-center rounded-lg border-2 transition-all duration-300 ${placed.includes("window") ? "border-pink/40 bg-pink/20 text-3xl" : selected === "window" ? "border-pink bg-pink/15" : "border-dashed border-pink/25"}`}>{placed.includes("window") ? "🪟" : "Ventana"}</button>
-        <button type="button" disabled={!selected || busy || placed.includes("door")} onClick={() => place("door")} className={`flex items-center justify-center rounded-lg border-2 transition-all duration-300 ${placed.includes("door") ? "border-pink/40 bg-pink/20 text-3xl" : selected === "door" ? "border-pink bg-pink/15" : "border-dashed border-pink/25"}`}>{placed.includes("door") ? "🚪" : "Puerta"}</button>
+    <div className="mb-3 text-3xl">🏡</div>
+    <h3 className="font-display text-2xl font-semibold">Construyamos nuestro rinconcito</h3>
+    <p className="mt-2 text-sm text-muted-foreground">Arrastra cada pieza hasta su silueta. En el celular, toca una pieza y luego el espacio donde encaja.</p>
+    <div className="mx-auto mt-6 max-w-sm rounded-3xl border-2 border-pink/25 bg-sky-100/20 p-4">
+      <div className="mx-auto flex h-16 items-end justify-center">
+        <div onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); place("roof", event.dataTransfer.getData("text/plain")); }} onClick={() => place("roof", selected)} className={`${slotBase} h-16 w-48 max-w-full rounded-t-[5rem] ${isPlaced("roof") ? "border-solid border-pink/50 bg-pink/15" : "hover:bg-pink/10"}`}>
+          {isPlaced("roof") ? <span className="text-4xl">🔺</span> : <span className="text-xs text-muted-foreground">Silueta del techo</span>}
+        </div>
+      </div>
+      <div className="mx-auto mt-1 grid h-40 w-56 max-w-full grid-cols-[1fr_1fr_1fr] grid-rows-2 gap-2 rounded-b-lg border-2 border-pink/20 bg-amber-100/20 p-2">
+        <div onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); place("wall", event.dataTransfer.getData("text/plain")); }} onClick={() => place("wall", selected)} className={`${slotBase} col-span-3 row-span-1 rounded-md ${isPlaced("wall") ? "border-solid bg-pink/10" : ""}`}>
+          {isPlaced("wall") ? <span className="text-3xl">🧱</span> : <span className="text-xs text-muted-foreground">Pared</span>}
+        </div>
+        <div onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); place("window", event.dataTransfer.getData("text/plain")); }} onClick={() => place("window", selected)} className={`${slotBase} rounded-md ${isPlaced("window") ? "border-solid bg-sky-200/30" : ""}`}>
+          {isPlaced("window") ? <span className="text-2xl">🪟</span> : <span className="text-[10px] text-muted-foreground">Ventana</span>}
+        </div>
+        <div onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); place("door", event.dataTransfer.getData("text/plain")); }} onClick={() => place("door", selected)} className={`${slotBase} col-span-2 rounded-t-xl ${isPlaced("door") ? "border-solid bg-amber-200/30" : ""}`}>
+          {isPlaced("door") ? <span className="text-2xl">🚪</span> : <span className="text-xs text-muted-foreground">Puerta</span>}
+        </div>
       </div>
     </div>
-    <div className="mx-auto mt-5 flex max-w-md flex-wrap justify-center gap-2">{[...houseParts].reverse().map(part => <button key={part.id} type="button" disabled={placed.includes(part.id) || busy} onClick={() => { setSelected(part.id); setWrong(false); }} className={`min-h-12 rounded-full border px-4 py-2 text-sm font-medium transition-all active:scale-95 ${selected === part.id ? "border-pink bg-pink/20 text-pink" : "border-pink/25 bg-pink/5 hover:bg-pink/10"} `}>{part.emoji} {part.label}</button>)}</div>
+    <p className="mt-5 text-sm font-medium text-pink">Piezas para colocar</p>
+    <div className="mx-auto mt-3 flex max-w-md flex-wrap items-end justify-center gap-3">
+      {houseParts.map(part => <button key={part.id} type="button" draggable={!isPlaced(part.id) && !busy} disabled={isPlaced(part.id) || busy} onDragStart={event => { event.dataTransfer.setData("text/plain", part.id); event.dataTransfer.effectAllowed = "move"; setDragging(part.id); }} onDragEnd={() => setDragging(null)} onClick={() => setSelected(current => current === part.id ? null : part.id)} aria-pressed={selected === part.id} className={`flex min-h-24 min-w-24 flex-col items-center justify-center gap-1 rounded-2xl border p-2 transition-all duration-300 active:scale-95 ${selected === part.id || dragging === part.id ? "border-pink bg-pink/20 ring-2 ring-pink/30" : "border-pink/25 bg-pink/5 hover:bg-pink/10"} ${isPlaced(part.id) ? "opacity-30" : ""}`}>
+        <span className={pieceStyle(part.id)}>{part.emoji}</span><span className="text-xs font-medium">{part.label}</span>
+      </button>)}
+    </div>
     <p className="mt-4 text-sm font-medium text-pink">{placed.length} de 4 piezas encajadas</p>
-    {wrong ? <p role="status" className="mt-2 text-sm text-pink">¡Casi! Busca el espacio que tenga la misma forma. 💗</p> : null}
-    {placed.length === 4 ? <p className="mt-3 animate-unlock font-semibold text-pink">¡Nuestro hogar está tomando forma! 🏡💗</p> : null}
+    {selected ? <p className="mt-1 text-xs text-muted-foreground">Seleccionaste: {houseParts.find(part => part.id === selected)?.label}. Ahora toca su silueta.</p> : null}
+    {wrong ? <p role="status" className="mt-2 text-sm text-pink">Esa pieza tiene otra forma. ¡Busca su silueta correcta! 💗</p> : null}
+    {placed.length === 4 ? <p className="mt-3 animate-unlock font-semibold text-pink">¡Nuestra casita está armada! 🏡💗</p> : null}
   </div>;
 }
 
