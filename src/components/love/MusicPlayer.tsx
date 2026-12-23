@@ -1,67 +1,56 @@
-import { Music, Upload } from "lucide-react";
-import { useEffect, useState, type ChangeEvent } from "react";
+import { Music, Play } from "lucide-react";
+import { useState } from "react";
 
 import { Reveal, SectionHeading } from "./Reveal";
 
+const YOUTUBE_VIDEO_ID = "TYrcdhots80";
+
 export function MusicPlayer() {
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [fileName, setFileName] = useState("");
-
-  useEffect(() => {
-    return () => {
-      if (audioUrl) URL.revokeObjectURL(audioUrl);
-    };
-  }, [audioUrl]);
-
-  function handleSongChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    setAudioUrl(URL.createObjectURL(file));
-    setFileName(file.name);
-  }
+  const [playing, setPlaying] = useState(false);
 
   return (
     <section id="musica" aria-labelledby="musica-titulo" className="scroll-mt-8 px-5 py-20 sm:py-28">
-      <SectionHeading eyebrow="Un espacio reservado" title="Nuestra canción" id="musica-titulo">
-        Aquí guardaremos esa canción que tú quieras dedicarle a nuestra historia. ❤️
+      <SectionHeading eyebrow="Nuestra canción especial" title="Nuestra canción" id="musica-titulo">
+        Una canción para acompañar nuestra historia. ❤️
       </SectionHeading>
       <Reveal className="mx-auto max-w-xl">
         <div className="glass shadow-soft overflow-hidden rounded-3xl p-6 text-center sm:p-9">
           <div aria-hidden="true" className="bg-love shadow-glow mx-auto mb-5 flex size-20 items-center justify-center rounded-full">
             <Music className="size-9 text-pink" strokeWidth={1.4} />
           </div>
-          <p className="font-display text-2xl font-semibold">Un lugar para nuestra canción</p>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-            Todavía no hay ninguna canción puesta. Cuando tengas la tuya, puedes seleccionarla aquí.
+          <p className="font-display text-2xl font-semibold">A Dónde Vamos</p>
+          <p className="mt-2 text-sm font-medium text-muted-foreground">Morat · Video oficial</p>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-pink/20 bg-black shadow-soft">
+            {playing ? (
+              <div className="aspect-video w-full">
+                <iframe
+                  className="h-full w-full"
+                  src={`https://www.youtube-nocookie.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&rel=0&modestbranding=1`}
+                  title="Morat - A Dónde Vamos (Video Oficial)"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <div className="flex aspect-video flex-col items-center justify-center gap-3 bg-gradient-to-br from-rose-950 via-stone-900 to-pink-950 px-5 text-white">
+                <Music className="size-12 text-pink-200" strokeWidth={1.2} />
+                <p className="font-display text-2xl">A Dónde Vamos</p>
+                <p className="text-sm text-white/75">Morat</p>
+                <button
+                  type="button"
+                  onClick={() => setPlaying(true)}
+                  className="mt-2 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-rose-900 shadow-lg transition hover:scale-[1.03] active:scale-95"
+                >
+                  <Play className="size-4 fill-current" />
+                  Escuchar canción
+                </button>
+              </div>
+            )}
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+            Reproducción oficial de Morat en YouTube. Si el navegador no inicia el sonido automáticamente, pulsa reproducir dentro del video.
           </p>
-
-          <label
-            htmlFor="personal-song"
-            className="mt-6 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-love px-6 py-3 text-sm font-semibold text-pink shadow-soft transition hover:scale-[1.02] focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-pink"
-          >
-            <Upload className="size-4" />
-            {audioUrl ? "Elegir otra canción" : "Añadir mi canción"}
-          </label>
-          <input
-            id="personal-song"
-            type="file"
-            accept="audio/*"
-            className="sr-only"
-            onChange={handleSongChange}
-            aria-label="Seleccionar un archivo de canción"
-          />
-
-          {audioUrl ? (
-            <div className="mt-6">
-              <p className="mb-2 truncate text-sm font-medium">{fileName}</p>
-              <audio controls preload="metadata" src={audioUrl} className="w-full" />
-              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-                Esta selección se reproduce solo en este dispositivo. Para que también esté disponible cuando ella abra el enlace, habrá que añadir el archivo al proyecto y publicarlo.
-              </p>
-            </div>
-          ) : (
-            <p className="mt-5 text-xs text-muted-foreground">MP3, M4A, WAV u otro formato de audio compatible.</p>
-          )}
         </div>
       </Reveal>
     </section>
